@@ -4677,7 +4677,7 @@ function updCry(){if(cry.t>0)cry.t--;if(!p)return;
 function drawCry(){if(cry.t<=0)return;const a=Math.min(1,cry.t/30,(200-cry.t)/20);ctx.save();ctx.globalAlpha=a*0.85;const g=ctx.createLinearGradient(0,0,VW,0);g.addColorStop(0,'#2a140800');g.addColorStop(0.2,'#2a1408e0');g.addColorStop(0.8,'#2a1408e0');g.addColorStop(1,'#2a140800');ctx.fillStyle=g;ctx.fillRect(0,104,VW,52);
   ctx.globalAlpha=a;ctx.textAlign='center';ctx.font='900 20px Cinzel,Georgia,serif';ctx.fillStyle='#1a0a04';ctx.fillText(cry.a,VW/2+1,128);ctx.fillStyle='#f6d27a';ctx.fillText(cry.a,VW/2,127);ctx.font='700 12px Nunito,sans-serif';ctx.fillStyle='#fff2d0';ctx.fillText(cry.b,VW/2,146);ctx.restore()}
 function update(){
-  frame++;
+  frame++;{const nm=state==='mapa';if(nm!==update._nm){update._nm=nm;stage.classList.toggle('mapmode',nm);if(!nm)keys.jump=false}}
   if(state==='ending'){updEnding();return}
   if(state==='intro'){updIntro();return}if(state==='mapa'){updMapa();return}
   if(state!=='play')return;
@@ -11473,6 +11473,7 @@ function drawIntro(){const u=IN.t;ctx.save();rect(0,0,VW,VH,'#0a0806');
 /* ---------- mapa-mundo: cada era é uma ilha do caderno de Leonardo; ao vencer uma era, ela ganha cor e o caminho se abre ---------- */
 const MP_DX=210,MP_DATAS=['c. 40 000–3000 a.C.','c. 3100–30 a.C.','séc. VIII–I a.C.','753 a.C.–476 d.C.','476–1453','séc. XIV–XVI','séc. XVII–XVIII','c. 1720–1780','c. 1760–1830','c. 1800–1850','c. 1840–1880','c. 1860–1900','1905–1930','1910–1960','1922–1945','1950–1970','1960 até hoje'];
 function showMapa(from,done){MP={t:0,from,to:from+1,done,pk:true};musBoss=false;trans=0;mf=1;musT0=0;hide();state='mapa';eraSnap(from)}
+(()=>{const st=document.createElement('style');st.textContent='.mapmode #pad,.mapmode .tools,.mapmode .xfs{display:none!important}';document.head.appendChild(st);stage.addEventListener('pointerdown',e=>{if(state==='mapa'){keys.jump=true;e.preventDefault()}});addEventListener('pointerup',()=>{if(state==='mapa')keys.jump=false})})();
 function endMapa(){if(state!=='mapa')return;const d=MP.done;MP.done=null;state='title';if(d)d()}
 const MP_OV=230;function updMapa(){if(MP.ex){MP.ex++;if(MP.ex>=56){MP.ex=0;endMapa()}return}MP.t++;const k=keys.jump||keys.fire;if(k&&!MP.pk&&MP.t>40){if(MP.t<470+MP_OV)MP.t=470+MP_OV;else{MP.ex=1;beep(660,.12,'triangle');setTimeout(()=>beep(990,.18,'triangle'),90);return}}MP.pk=k;if(MP.t>1100+MP_OV&&!MP.ex)MP.ex=1}
 function mapaTap(){if(MP.t<40||MP.ex)return;if(MP.t<470+MP_OV)MP.t=470+MP_OV;else{MP.ex=1;beep(660,.12,'triangle');setTimeout(()=>beep(990,.18,'triangle'),90)}}
