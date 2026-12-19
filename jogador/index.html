@@ -6461,7 +6461,7 @@ function strokeFx(hx,hy,near){if(near){for(let k=0;k<6;k++)WFX.drops.push({x:hx+
 function waterAhead(){const d=p.face||1,cx=p.x+p.w/2,fy=p.y+p.h;/* se houver plataforma ou bloco acima da água à frente, mantém o pulo normal para alcançá-lo */for(let k=1;k<=6;k++){const tx=Math.floor((cx+d*k*T)/T);for(let y=Math.max(0,Math.floor((fy-T*4.5)/T));y<Math.floor(fy/T);y++)if(solid(tile(tx,y)))return false}if((W.plats||[]).some(q=>{const qx=(q.x!==undefined?q.x:(q.cx||0)*T);return Math.abs(qx-cx)<T*7}))return false;for(let k=0;k<=3;k++){const tx=Math.floor((cx+d*(k*T+p.w/2))/T),st=waterTopAt(tx);if(st>=0&&st>=fy-T*0.6&&st<fy+T*4)return true;let blk=false;for(let y=Math.floor((fy-T*1.5)/T);y<Math.floor(fy/T);y++)if(solid(tile(tx,y)))blk=true;if(blk)return false}return false}
 function isBoatV(k){return k==='carro'||k==='tanque'||k==='foices'||k==='besta'||k==='organo'||k==='morteiro'}
 function swimFx(wet,head){const cx=p.x+p.w/2,tx=Math.floor(cx/T),surf=waterTopAt(tx);
-  /* afundando na areia movediça: os braços sobem e se debatem, cada um num tempo */if(tile(tx,10)===13&&p.y+p.h>10*T+3)p.qsArm=Math.min(1,(p.qsArm||0)+0.12);else p.qsArm=Math.max(0,(p.qsArm||0)-0.15);
+  /* afundando na areia movediça: os braços sobem e se debatem, cada um num tempo */if(tile(tx,10)===13&&p.y+p.h>10*T+3){if(!(p.qsArm>0))LM('scared',20);p.qsArm=Math.min(1,(p.qsArm||0)+0.12)}else p.qsArm=Math.max(0,(p.qsArm||0)-0.15);if((p.qsArm||0)>0.3&&(p.vy||0)<-3&&!(p.qsPull>0)){p.qsPull=12;for(let k=0;k<10;k++)splats.push({x:cx+(Math.random()-0.5)*14,y:10*T-1,vx:(Math.random()-0.5)*1.8,vy:-1-Math.random()*1.8,t:18,c:Math.random()<0.5?'#d8aa62':'#b8884a'})}if(p.qsPull>0)p.qsPull--;
   /* entrou na água: respingo do tamanho da queda */if(wet&&!p.wasWet&&surf>=0&&p.vy>0.8){waterSplash(cx,surf,p.vy/5.5);p.diveIn=p.diveK>0.4?28:0}
   /* saiu pulando: respingo menor */if(!wet&&p.wasWet&&p.vy<-1&&surf>=0)waterSplash(cx,surf,0.5);
   p.wasWet=wet;
@@ -10193,7 +10193,7 @@ const NOPW={carro:1,tanque:1,foices:1,besta:1,organo:1,morteiro:1,cavaleiro:1,he
 function mk(){return {N:{s:0,sv:0,ln:0,lnV:0,skid:0,dirP:0,b:[6.8,23,0,0],f:[18,17.6,0,0],W:{st:'none',t:0,sk:0,si:0,sp:0,up:0,op:0,bk:0,flip:0,pop:0,popV:0}},cape:null}}
 function ok(){if(state!=='play'||LEO_MAP||!p||Object.getPrototypeOf(p)!==Object.prototype)return false;
  if(W&&(W.inv||(W.pl&&W.pl.painting)))return false;
- if(p.bS!==undefined&&!(anim&&anim.k&&(anim.k==='bin'||anim.k==='bout')))return false;if(anim&&anim.k==='bin'&&anim.t>=24)return false;if(p.vit>0||(p.diveK||0)>0.02||p.spinA||(p.qsArm||0)>0.2||profHeli)return false;
+ if(p.bS!==undefined&&!(anim&&anim.k&&(anim.k==='bin'||anim.k==='bout')))return false;if(anim&&anim.k==='bin'&&anim.t>=24)return false;if(p.vit>0||(p.diveK||0)>0.02||p.spinA||profHeli)return false;
  const pw=p.pw?p.pw.k:null;if(pw&&NOPW[pw])return false;
  if(!p.ground&&wetAt(p.x+p.w/2,p.y+p.h-4))return false;return true}
 function novoStep(L){const A=L.A,N=L.N,W=N.W,air=!L.ground,bk=L.bk,bt=bk?bk.t:0,bin=bk&&bk.k==='bin';
@@ -10227,6 +10227,7 @@ function novoStep(L){const A=L.A,N=L.N,W=N.W,air=!L.ground,bk=L.bk,bt=bk?bk.t:0,
  }else{W.op=Math.max(0,W.op-0.22);if(W.op<0.15)W.bk=Math.max(0,W.bk-0.12);W.pop=Math.max(0,W.pop-0.12)}
  if(bk){let o;if(bin){if(bt<14){const q=ease(bt/14);o=[[5+q*0.5,20-q*21.5],[14+q*0.5,19-q*21],0.3]}else if(bt<24)o=[[-4,21],[-1.5,20],0.5];else{/* pulo de ponte: braços esticados, as mãos vão à frente da cabeça e apontam para o livro durante o giro */const q=Math.min(1,(bt-24)/14),ph=2.2+(Math.PI-2.2)*q,sx=Math.sin(ph),cy=Math.cos(ph);o=[[7.4+11.6*sx,13.8+11.6*cy],[6.4+13*sx+0.6,16.2+13*cy],0.6]}}else o=[[3,-1],[17,-2],0.4];bT=o[0];fT=o[1];fK=o[2];fD=0.6}
  if(L.cp){bT=L.cp.b;fT=L.cp.f;pen=true}else if(L.jet){bT=[2,18];{const ja=p.jetA||0,dx=14.1,dy=-2.2,cs=Math.cos(-ja),sn=Math.sin(-ja);fT=[6.4+dx*cs-dy*sn+Math.sin(frame*1.7)*0.5,16.2+dx*sn+dy*cs+Math.cos(frame*2.1)*0.5]}fK=0.5;fD=0.5;pen=false}
+ {/* areia movediça (como na prévia): as mãos se debatem para o alto, cada uma num tempo; ao pular, os braços abrem num puxão para fora */const qs=p.qsArm||0;if(qs>0.15&&!L.cp&&!L.jet){if((p.qsPull||0)>0){bT=[-2.5,5];fT=[22,4]}else{const a=frame*0.33,b2=frame*0.29+1.7;bT=[-1.2+Math.cos(b2)*3.4,2.4+Math.sin(b2)*4.6];fT=[19.4+Math.sin(a)*3.2,0.6+Math.cos(a)*4.6]}pen=false;fK=0.4;fD=0.6}}
  spring(N.b,bT[0],bT[1],0.28,0.66);
  if(pen){N.f[0]=fT[0];N.f[1]=fT[1];N.f[2]=N.f[3]=0}else spring(N.f,fT[0],fT[1],fK,fD);
  W.pen=pen&&!L.cp;if(pen&&!L.cp&&frame%2===0){const tx=N.f[0]-1.8,ty=N.f[1]+2.4;spark(L.x+10+L.face*(tx-10),L.y+ty)}
@@ -10255,7 +10256,7 @@ api.vitCast=function(){const c=p.cast;let f=null,bb=null,ln=0,s=0,hit=false;if(c
 api.glow=function(gx,gy){const c=MAGIC[(frame>>3)%4];ctx.globalAlpha=0.3+0.2*Math.sin(frame*0.3);circ(gx,gy,2.4,c);ctx.globalAlpha=1;circ(gx,gy,1.1,c);circ(gx-0.3,gy-0.3,0.4,'#fff')};
 /* corpo em pé, andando, correndo e no ar (o jogo já fez translate, espelhamento e o giro do pulo duplo) */
 api.draw=function(pw,paintC){const L=p.n2;if(!L)return;{const m=ctx.getTransform();L.m0=[m.a*10+m.e,m.b*10+m.f]}const N=L.N,W=N.W,A=p.an,bk=L.bk,bAir=bk&&(bk.k!=='bin'||bk.t>=24),air=!p.ground||bAir,vyv=bAir?(bk.k==='bin'&&bk.t<42?-1:1):(p.vy||0);
- const wr=W.st!=='none';LEOFX.paint=0;LEOFX.hq=true;if(L.cp||L.jet)LEOFX.mood='determined';if(wr){LEOFX.tilt+=W.st==='write'?0.1:0;LEOFX.lookY=W.st==='admire'?0.15:0.5;LEOFX.lookX=0.45;LEOFX.mood=W.st==='write'?'determined':W.st==='admire'?'proud':'think'}
+ const wr=W.st!=='none';LEOFX.paint=0;LEOFX.hq=true;if(L.cp||L.jet)LEOFX.mood='determined';{const qs=p.qsArm||0;if(qs>0.3&&state==='play'){LEOFX.mood=(p.qsPull||0)>0?'determined':'scared';LEOFX.tilt+=Math.sin(frame*0.31)*0.09*qs;LEOFX.lookY=-0.3}}if(wr){LEOFX.tilt+=W.st==='write'?0.1:0;LEOFX.lookY=W.st==='admire'?0.15:0.5;LEOFX.lookX=0.45;LEOFX.mood=W.st==='write'?'determined':W.st==='admire'?'proud':'think'}
  const moving=!bk&&A.run>0.06,RR=A.run,wa=A.ph,s1=Math.sin(wa),c1=Math.cos(wa),tuck=(p.djT||0)>0?Math.sin(Math.PI*(1-p.djT/32)):0;
  api.cape();
  const sq=N.s;ctx.save();ctx.translate(10,30);ctx.scale(1-sq*0.7,1+sq);ctx.translate(-10,-30);
