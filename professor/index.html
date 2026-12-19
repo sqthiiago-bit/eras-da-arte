@@ -7175,7 +7175,7 @@ function popFx(k,x,y,c){let gy=Math.floor(y/T);while(gy<ROWS&&!solid(tile(Math.f
   else if(k==='bomb'){const BC=['#e2523a','#f2c230','#2f9e55','#3a6fd8','#8a4ad0'];f.BC=BC;for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.random()*0.5;f.P.push({g:1,a,v:2.4+Math.random()*1.8,r:Math.random()*6,vr:(Math.random()-0.5)*0.6,c:BC[i]})}for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2;f.P.push({d:1,vx:Math.cos(a)*(2+Math.random()*3.4),vy:Math.sin(a)*(2+Math.random()*3)-1.8,s:1.1+Math.random()*1.3,c:BC[i%5]})}for(let i=0;i<5;i++)f.P.push({sm:1,ox:(Math.random()-0.5)*16,vy:-0.35-Math.random()*0.35,s:0.8+Math.random()*0.6});for(let i=0;i<7;i++)f.P.push({fb:1,a:i/7*Math.PI*2,c:BC[i%5],s:0.8+Math.random()*0.5});
     if(gY-y<40)PFX.push({k:'stain',x,y:gY,f0:frame,w:W,c:BC,sh:Array.from({length:12},()=>0.7+Math.random()*0.5)})}
   PFX.push(f);if(PFX.length>14)PFX.splice(0,PFX.length-14)}
-function drawPopFx(){if(!PFX.length)return;PFX=PFX.filter(f=>{const a=frame-f.f0;return f.w===W&&a>=0&&a<(f.k==='stain'?320:f.k==='bomb'?50:36)});
+function drawPopFx(){drawBookFx();if(!PFX.length)return;PFX=PFX.filter(f=>{const a=frame-f.f0;return f.w===W&&a>=0&&a<(f.k==='stain'?320:f.k==='bomb'?50:36)});
  for(const f of PFX){const a=frame-f.f0,x=f.x-cam,y=f.y;if(x<-80||x>VW+80)continue;ctx.save();ctx.lineCap='round';
   const drops=()=>{for(const q of f.P){if(!q.d)continue;let px=f.x+q.vx*a,py=f.y+q.vy*a+0.11*a*a,vy=q.vy+0.22*a;if(py>=f.gY){/* chegou ao chão: achata e some */const tl=(q.vy+Math.sqrt(Math.max(0,q.vy*q.vy+0.44*(f.gY-f.y))))/0.22,hx=f.x+q.vx*tl,k=Math.max(0,Math.min(1,(a-tl)/10));ctx.globalAlpha=1-k;ctx.fillStyle=q.c;ctx.beginPath();ctx.ellipse(hx-cam,f.gY-0.6,q.s*(1.6+k*1.4),q.s*0.5,0,0,7);ctx.fill();continue}
     const sp=Math.hypot(q.vx,vy),an=Math.atan2(vy,q.vx),L=q.s*(1+Math.min(2.2,sp*0.35));ctx.globalAlpha=Math.min(1,(40-a)/10);ctx.fillStyle=q.c;ctx.save();ctx.translate(px-cam,py);ctx.rotate(an);ctx.beginPath();ctx.ellipse(0,0,L,q.s*0.8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(L*0.3,-q.s*0.3,L*0.3,q.s*0.22,0,0,7);ctx.fill();ctx.restore()}ctx.globalAlpha=1};
@@ -7814,7 +7814,49 @@ function drawTiles(){drawPits();
 }
 
 /* a mágica do livro: a página vira sozinha, Leonardo pula, gira e mergulha nas páginas; na volta, ele salta de dentro do livro */
-function updBookAnim(){const a=anim,t=++a.t,f=p.face||1;p.vx=0;p.vy=0;p.inv=0;p.ground=true;const bx=a.tb.x*T+T,by=a.tb.top*T;splats.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=0.12;q.vx*=0.97;q.t--});splats=splats.filter(q=>q.t>0);
+let BOOKV='m';const BK={tr:[],vx:null,st:[],bu:[]};
+function bkEase(q){return q<0.5?2*q*q:1-Math.pow(-2*q+2,2)/2}
+function bkStars(x0,y0,x1,y1,n,d,spread){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=Math.random()*spread;BK.st.push({x0:x0+Math.cos(a)*r,y0:y0+Math.sin(a)*r*1.4,x1,y1,f0:frame+(i%5),d:d+Math.random()*6,c:CORES[(Math.random()*17)|0][1],s:1+Math.random()*1.3,k:Math.random()<0.5?1:-1})}}
+function bookV(a,t,f,bx,by){const V=BOOKV,pg=by+3,cx=bx,ap=a.base-48;
+ const fin=()=>{delete p.bS;delete p.bR;delete p.bClip;p.bSX=1;p.bSY=1;p.djT=0;p.y=a.base;p.vy=0;p.ground=true;BK.vx=null;const fn=a.then;anim=null;if(fn)fn()};
+ const trail=()=>BK.tr.push({x:p.x+p.w/2,y:p.y+p.h*0.4,f:frame});
+ const land=(t0)=>{const q=(t-t0)/7;if(t===t0){beep(392,.1,'triangle',200);for(let k=0;k<10;k++){const s2=k<5?-1:1;splats.push({x:p.x+p.w/2+s2*4,y:a.base+p.h,vx:s2*(0.8+Math.random()*1.6),vy:-Math.random()*1.4,t:16,c:CORES[(Math.random()*17)|0][1]})}}const sq=Math.sin(Math.min(1,q/0.55)*Math.PI)*0.2-(q>0.55?Math.sin((q-0.55)/0.45*Math.PI)*0.05:0);p.bS=1;p.bR=0;p.bClip=undefined;p.bSY=1-sq;p.bSX=1+sq*0.7;p.y=a.base+p.h*0.5*sq;p.ground=true;p.vy=0};
+ const spin=(e)=>{let c=Math.cos(e);if(Math.abs(c)<0.12)c=0.12*Math.sign(c||1);return c};
+ if(a.k==='bin'){if(t===1){beep(520,.1,'sine',60);BK.tr.length=0}
+  if(V==='b'){/* redemoinho de tinta: um agachamento rápido e ele é sugado girando, encolhendo para dentro do livro */a.vt=t<10?Math.round(t*1.3):13;
+   if(t<10){p.bS=1;p.bR=0;p.bClip=undefined;p.y=a.base;if(t===2)BK.vx={x:cx,y:pg,f0:frame,d:36,mode:'in'}}
+   else if(t<28){const q=(t-10)/18,e=bkEase(q);p.bS=Math.max(0.04,1-e*0.96);p.bSX=spin(e*Math.PI*6);p.bR=0;p.bClip=undefined;p.y=a.base-Math.sin(q*Math.PI)*18+e*10;p.x+=((cx-p.w/2)-p.x)*0.25;p.ground=false;if(t===10)beep(660,.12,'triangle',60);if(t%2===0)bkStars(p.x+p.w/2,p.y+p.h/2,cx,pg,2,9,8)}
+   else{if(t===28){BK.bu.push({x:cx,y:pg-4,f0:frame});beep(880,.18,'sine',50);setTimeout(()=>beep(1180,.2,'sine',40),90)}p.bS=0;p.bSX=1}
+   if(t>=38)fin();return}
+  /* A e C: mergulho rápido de ponte (quase o dobro da velocidade) */a.vt=Math.min(t*2,40);
+  if(t<12){p.bS=1;p.bR=0;p.bClip=undefined;p.y=a.base;if(t%2===0)bkStars(cx+(Math.random()-0.5)*60,pg-26-Math.random()*20,cx,pg,1,10,4)}
+  else if(t<21){const q=(t-12)/9,qe=bkEase(q);p.y=a.base-Math.sin(q*Math.PI*0.62)*44;p.bS=1;p.bR=(0.55+2.3*qe)*f;p.bClip=undefined;p.ground=false;if(t===12)beep(660,.12,'triangle',60);if(V==='a'||V==='m')trail();if(V!=='a'&&t%2===0)bkStars(p.x+p.w/2,p.y+p.h/2,p.x+p.w/2-f*10,p.y+p.h/2+6,2,8,6)}
+  else if(t<28){const q=(t-21)/7,apex=a.base-Math.sin(0.62*Math.PI)*44;p.bR=2.85*f;p.y=apex+q*q*(pg+7-apex);p.ground=false;if(V==='m'&&t<24)trail();if(V==='a'){p.bS=1;p.bClip=pg;p.bSX=1-0.2*q;p.bSY=1+0.28*q;trail()}else{/* C: o corpo vira estrelas que o livro puxa */p.bClip=undefined;p.bS=Math.max(0.02,1-q*1.15);bkStars(p.x+p.w/2,p.y+p.h/2,cx,pg,5,9,10)}}
+  else{if(t===28){BK.bu.push({x:cx,y:pg-4,f0:frame});beep(880,.18,'sine',50);setTimeout(()=>beep(1180,.2,'sine',40),90)}p.bS=0;p.bClip=undefined;p.bSX=1;p.bSY=1}
+  if(t>=38)fin();return}
+ if(V==='a'){/* sai como um foguete, com rastro de arco-íris, cambalhota rápida e pouso */if(t<6){p.bS=0;p.y=a.base+40;if(t===1)beep(520,.1,'sine',80);if(t%2===0)bkStars(cx+(Math.random()-0.5)*50,pg-20-Math.random()*16,cx,pg,2,8,4)}
+  else if(t<14){if(t===6){beep(880,.16,'sine',50);setTimeout(()=>beep(1320,.14,'triangle',40),60);BK.bu.push({x:cx,y:pg-4,f0:frame});shake=Math.max(shake,3);BK.tr.length=0}const q=(t-6)/8,y0=pg+7;p.y=y0+(ap-y0)*q*(2-q);p.vy=(ap-y0)*(2-2*q)/8;p.bS=1;p.bR=0;p.bClip=pg;p.ground=false;const st=0.26*(1-q);p.bSX=1-st*0.6;p.bSY=1+st;if(t===12)p.djT=32;trail()}
+  else if(t<31){const q=(t-14)/17;p.bClip=undefined;p.bS=1;p.bR=0;p.bSX=1;p.bSY=1;p.y=ap+(a.base-ap)*q*q;p.vy=(a.base-ap)*2*q/17;p.ground=false;if(p.djT>1)p.djT--;if(t<24)trail()}
+  else land(31);
+  if(t>=38)fin();return}
+ if(V==='b'||V==='m'){/* sai girando de dentro de um redemoinho, crescendo, e cai em pé */if(t===1){BK.vx={x:cx,y:pg,f0:frame,d:26,mode:'out'};beep(660,.12,'triangle',60)}
+  if(t<18){const q=t/18,e=1-Math.pow(1-q,3);p.bS=Math.max(0.04,e);p.bSX=spin((1-e)*Math.PI*6);p.bR=0;p.bClip=undefined;p.y=pg-p.h*0.5-e*(pg-p.h*0.5-ap);p.ground=false;p.vy=-2;if(t%2===0)bkStars(cx,pg,p.x+p.w/2,p.y+p.h/2,2,8,10)}
+  else if(t<31){if(t===18){beep(880,.14,'sine',50);if(V==='m'){BK.bu.push({x:p.x+p.w/2,y:p.y+p.h*0.5,f0:frame});bkStars(p.x+p.w/2,p.y+p.h/2,p.x+p.w/2,p.y+p.h/2-4,8,10,14)}}const q=(t-18)/13;p.bS=1;p.bSX=1;p.y=ap+(a.base-ap)*q*q;p.vy=4;p.ground=false}
+  else land(31);
+  if(t>=38)fin();return}
+ /* C: estrelas sobem do livro, se juntam e formam o Leonardo no ar, num clarão; ele cai e pousa */if(t===1){bkStars(cx,pg,p.x+p.w/2,ap+p.h*0.5,24,12,8);beep(520,.1,'sine',80)}
+ if(t<16){p.bS=0;p.y=ap}
+ else if(t<29){if(t===16){BK.bu.push({x:p.x+p.w/2,y:ap+p.h*0.5,f0:frame});beep(880,.16,'sine',50);setTimeout(()=>beep(1320,.14,'triangle',40),60)}const q=(t-16)/13,e=Math.min(1,(t-16)/4);p.bS=e<1?0.4+0.75*e:1;p.bSX=1;p.bSY=1;p.bR=0;p.bClip=undefined;p.y=ap+(a.base-ap)*q*q;p.ground=false;p.vy=3}
+ else land(29);
+ if(t>=36)fin()}
+function star4(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<8;i++){const an=i/8*Math.PI*2,rr=i%2?r*0.38:r*1.6;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r*0.35,0,7);ctx.fill()}
+function drawBookFx(){if(!BK.tr.length&&!BK.vx&&!BK.st.length&&!BK.bu.length)return;ctx.save();ctx.lineCap='round';
+ BK.tr=BK.tr.filter(q=>frame-q.f<14&&frame>=q.f);for(let i=1;i<BK.tr.length;i++){const a0=BK.tr[i-1],a1=BK.tr[i],u=1-(frame-a1.f)/14;for(let k=0;k<3;k++){ctx.strokeStyle=['#e2523a','#f2c230','#3a6fd8'][k];ctx.globalAlpha=0.5*u*u;ctx.lineWidth=1+3.6*u;const o=(k-1)*2.1*u;ctx.beginPath();ctx.moveTo(a0.x-cam+o,a0.y+o);ctx.lineTo(a1.x-cam+o,a1.y+o);ctx.stroke()}}
+ if(BK.vx){const v=BK.vx,a=frame-v.f0;if(a>v.d||a<0)BK.vx=null;else{const q=a/v.d,R=v.mode==='in'?26*(1-q*0.85):6+20*q,al=Math.min(1,q*4)*(1-Math.max(0,q-0.75)/0.25);for(let k=0;k<3;k++){ctx.strokeStyle=CORES[(k*5+((frame>>2)%17))%17][1];ctx.globalAlpha=0.8*al;ctx.lineWidth=2;ctx.beginPath();for(let s=0;s<=22;s++){const an=frame*0.45*(v.mode==='in'?1:-1)+s*0.38+k*2.1,rr=R*(1-s/30),xx=v.x-cam+Math.cos(an)*rr,yy=v.y-6-s*1.9+Math.sin(an)*rr*0.3;s?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}}}
+ BK.st=BK.st.filter(s=>{const a=frame-s.f0;return a<s.d+2&&a>-8});for(const s of BK.st){const a=frame-s.f0;if(a<0)continue;const u=Math.min(1,a/s.d),e=u*u*(3-2*u),cv=Math.sin(u*Math.PI)*10*s.k,dx=s.x1-s.x0,dy=s.y1-s.y0,L=Math.hypot(dx,dy)||1,x=s.x0+dx*e-dy/L*cv,y=s.y0+dy*e+dx/L*cv;ctx.globalAlpha=Math.min(1,(1-u)*3+0.25);star4(x-cam,y,s.s*(1.2-0.5*u),s.c)}
+ BK.bu=BK.bu.filter(b=>{const a=frame-b.f0;return a<16&&a>-2});for(const b of BK.bu){const q=Math.max(0,(frame-b.f0)/16);ctx.globalAlpha=1-q;ctx.strokeStyle='#fff6c0';ctx.lineWidth=2.2*(1-q)+0.4;ctx.beginPath();ctx.arc(b.x-cam,b.y,4+q*30,0,7);ctx.stroke();for(let k=0;k<10;k++){const an=k/10*Math.PI*2+q,r0=6+q*14,r1=r0+8*(1-q);ctx.strokeStyle=CORES[(k*3)%17][1];ctx.beginPath();ctx.moveTo(b.x-cam+Math.cos(an)*r0,b.y+Math.sin(an)*r0);ctx.lineTo(b.x-cam+Math.cos(an)*r1,b.y+Math.sin(an)*r1);ctx.stroke()}}
+ ctx.restore()}
+function updBookAnim(){const a=anim,t=++a.t,f=p.face||1;p.vx=0;p.vy=0;p.inv=0;p.ground=true;const bx=a.tb.x*T+T,by=a.tb.top*T;splats.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=0.12;q.vx*=0.97;q.t--});splats=splats.filter(q=>q.t>0);if(BOOKV){bookV(a,t,f,bx,by);return}
   const spark=(n,r,sp)=>{for(let k=0;k<n;k++){const an=Math.random()*Math.PI*2,rr=r*(0.4+Math.random()*0.6);splats.push({x:bx+Math.cos(an)*rr,y:by-4+Math.sin(an)*rr*0.6,vx:-Math.cos(an)*sp,vy:-Math.sin(an)*sp*0.6-0.4,t:22,c:CORES[(Math.random()*17)|0][1]})}};
   if(a.k==='bin'){const pg=by+3;if(t===2)beep(520,.12,'sine',60);if(t===24)beep(660,.12,'triangle',60);if(t===48){beep(880,.18,'sine',50);setTimeout(()=>beep(1180,.2,'sine',40),90)}
     /* 1) a página vira e Leonardo se agacha, tomando impulso */if(t<24){/* preparação e antecipação: o corpo do Leonardo novo faz o agachamento */p.bS=1;p.bR=0;p.bClip=undefined;p.y=a.base;if(t%3===0)spark(2,26,0.5)}
@@ -10193,7 +10235,7 @@ const NOPW={carro:1,tanque:1,foices:1,besta:1,organo:1,morteiro:1,cavaleiro:1,he
 function mk(){return {N:{s:0,sv:0,ln:0,lnV:0,skid:0,dirP:0,b:[6.8,23,0,0],f:[18,17.6,0,0],W:{st:'none',t:0,sk:0,si:0,sp:0,up:0,op:0,bk:0,flip:0,pop:0,popV:0}},cape:null}}
 function ok(){if(state!=='play'||LEO_MAP||!p||Object.getPrototypeOf(p)!==Object.prototype)return false;
  if(W&&(W.inv||(W.pl&&W.pl.painting)))return false;
- if(p.bS!==undefined&&!(anim&&anim.k&&(anim.k==='bin'||anim.k==='bout')))return false;if(anim&&anim.k==='bin'&&anim.t>=24)return false;if(p.vit>0||(p.diveK||0)>0.02||p.spinA||profHeli)return false;
+ if(p.bS!==undefined&&!(anim&&anim.k&&(anim.k==='bin'||anim.k==='bout')))return false;if(anim&&anim.k==='bin'&&(anim.vt!==undefined?anim.vt:anim.t)>=24)return false;if(p.vit>0||(p.diveK||0)>0.02||p.spinA||profHeli)return false;
  const pw=p.pw?p.pw.k:null;if(pw&&NOPW[pw])return false;
  if(!p.ground&&wetAt(p.x+p.w/2,p.y+p.h-4))return false;return true}
 function novoStep(L){const A=L.A,N=L.N,W=N.W,air=!L.ground,bk=L.bk,bt=bk?bk.t:0,bin=bk&&bk.k==='bin';
@@ -10235,7 +10277,7 @@ function novoStep(L){const A=L.A,N=L.N,W=N.W,air=!L.ground,bk=L.bk,bt=bk?bk.t:0,
 const api={on:false};
 api.tick=function(){const on=ok();api.on=on;if(!on){if(p&&Object.prototype.hasOwnProperty.call(p,'n2')&&p.n2){const L=p.n2;L.cape=null;L.N.W.st='none';L.N.W.bk=0;L.N.W.op=0}LEOFX.bdx=0;LEOFX.bdy=0;return}
  const A=p.an;if(!A)return;const L=p.n2||(p.n2=mk());if(L.fr===frame)return;L.fr=frame;const N=L.N;
- L.x=p.x+p.w/2-10;L.y=p.y+p.h-30;L.vx=p.vx||0;L.vy=p.vy||0;L.ground=!!p.ground;L.face=p.face||1;L.crouch=!!p.crouch;L.ckd=p.ckd||0;L.prn=p.prn||0;L.spr=p.spr||0;L.A=A;{const c=p.cast;L.cp=c?castPose(c.k,c.t,c.aim||0):null;L.castK=c?c.k:null;L.jet=frame-(p.castJ||-99)<4}L.bk=(p.bS!==undefined&&anim&&anim.k)?{k:anim.k,t:anim.t}:null;
+ L.x=p.x+p.w/2-10;L.y=p.y+p.h-30;L.vx=p.vx||0;L.vy=p.vy||0;L.ground=!!p.ground;L.face=p.face||1;L.crouch=!!p.crouch;L.ckd=p.ckd||0;L.prn=p.prn||0;L.spr=p.spr||0;L.A=A;{const c=p.cast;L.cp=c?castPose(c.k,c.t,c.aim||0):null;L.castK=c?c.k:null;L.jet=frame-(p.castJ||-99)<4}L.bk=(p.bS!==undefined&&anim&&anim.k)?{k:anim.k,t:anim.vt!==undefined?anim.vt:anim.t}:null;
  const dj=p.djT||0;L.djT=dj;if(dj>0){const t=1-(dj-1)/32,e=t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;L.flE=Math.max(0.0001,Math.min(0.9999,e));L.flK=1-0.2*Math.sin(Math.PI*t)}else{L.flE=0;L.flK=1}
  if(L.gP!==undefined){if(L.gP&&!L.ground&&L.vy<-4){N.s=-0.24;N.sv=0.2}
   if(dj>(L.djP||0)+4){N.s=-0.18;N.sv=0.14}
@@ -10322,7 +10364,7 @@ function drawLeo(){LEO2.tick();if(state==='play'&&W&&W.pl&&W.pl.painting){drawLe
     if(state==='play'&&p.ground&&Math.abs(vx)>1.6&&Math.sign(vx)!==(p.face||1)&&frame%3===0)splats.push({x:p.x+p.w/2+(p.face||1)*4,y:p.y+p.h-1,vx:-Math.sign(vx)*0.6,vy:-0.5,t:12,c:'#ddd6c8'});
     if(state==='play'&&A.run>0.7&&p.ground&&frame%16===0)splats.push({x:p.x+p.w/2-(p.face||1)*2,y:p.y+12,vx:-(p.face||1)*1.2,vy:-1.2,t:18,c:CORES[(frame>>4)%17][1]});
     A.wasAir=!p.ground;A.vyP=vy}
-  {LEOFX.dive=LEO2.on||(anim&&anim.k==='bin')?0:(anim&&anim.k==='bout'&&p.bClip!==undefined?1:0);LEOFX.reach=(anim&&anim.k==='bin'&&p.bS!==undefined&&anim.t>=24)?1:state==='play'&&!wetAt(p.x+p.w/2,p.y+p.h-4)?(p.diveK||0):0;LEOFX.flail=state==='play'?p.qsArm:0;const vy=p.vy||0,idleT=A.idle;LEOFX.tilt=A.lag*0.55+(idleT>150?Math.sin(frame*0.021)*0.07:0);LEOFX.hatY=A.hy;LEOFX.hatX=-A.lag*4;LEOFX.hatR=Math.max(-0.35,Math.min(0.35,A.lag*(p.face||1)*0.9));LEOFX.flx=A.flx||0;LEOFX.fly=A.fly||0;LEOFX.hem=Math.min(2.2,Math.abs(p.vx||0)*0.45+(p.ground?0:Math.max(-1,-vy*0.12)))+Math.sin(frame*0.3)*0.35*A.run;LEOFX.paint=A.paint;LEOFX.lookY=p.ground?0:Math.max(-0.5,Math.min(0.6,vy*0.07));LEOFX.lookX=idleT>150?Math.sin(frame*0.021)*0.45:0.15;{const Gz=leoGaze();if(Gz){const fc=p.face||1,ex=p.x+p.w/2,ey=p.y+8;if(Math.abs(p.vx||0)<0.2&&p.ground&&Math.sign(Gz[0]-ex)&&Math.abs(Gz[0]-ex)>14&&!(p.crouch))p.face=Math.sign(Gz[0]-ex);LEOFX.lookX=Math.max(-0.6,Math.min(0.6,(Gz[0]-ex)*(p.face||fc)/70));LEOFX.lookY=Math.max(-0.6,Math.min(0.5,(Gz[1]-ey)/70))}}if(LEOFX.fr!==frame){LEOFX.fr=frame;leoMoodTick()}}
+  {LEOFX.dive=LEO2.on||(anim&&anim.k==='bin')?0:(anim&&anim.k==='bout'&&p.bClip!==undefined?1:0);LEOFX.reach=(anim&&anim.k==='bin'&&p.bS!==undefined&&(anim.vt!==undefined?anim.vt:anim.t)>=24)?1:state==='play'&&!wetAt(p.x+p.w/2,p.y+p.h-4)?(p.diveK||0):0;LEOFX.flail=state==='play'?p.qsArm:0;const vy=p.vy||0,idleT=A.idle;LEOFX.tilt=A.lag*0.55+(idleT>150?Math.sin(frame*0.021)*0.07:0);LEOFX.hatY=A.hy;LEOFX.hatX=-A.lag*4;LEOFX.hatR=Math.max(-0.35,Math.min(0.35,A.lag*(p.face||1)*0.9));LEOFX.flx=A.flx||0;LEOFX.fly=A.fly||0;LEOFX.hem=Math.min(2.2,Math.abs(p.vx||0)*0.45+(p.ground?0:Math.max(-1,-vy*0.12)))+Math.sin(frame*0.3)*0.35*A.run;LEOFX.paint=A.paint;LEOFX.lookY=p.ground?0:Math.max(-0.5,Math.min(0.6,vy*0.07));LEOFX.lookX=idleT>150?Math.sin(frame*0.021)*0.45:0.15;{const Gz=leoGaze();if(Gz){const fc=p.face||1,ex=p.x+p.w/2,ey=p.y+8;if(Math.abs(p.vx||0)<0.2&&p.ground&&Math.sign(Gz[0]-ex)&&Math.abs(Gz[0]-ex)>14&&!(p.crouch))p.face=Math.sign(Gz[0]-ex);LEOFX.lookX=Math.max(-0.6,Math.min(0.6,(Gz[0]-ex)*(p.face||fc)/70));LEOFX.lookY=Math.max(-0.6,Math.min(0.5,(Gz[1]-ey)/70))}}if(LEOFX.fr!==frame){LEOFX.fr=frame;leoMoodTick()}}
   /* virar com veículo: o carro aparece de frente no meio da virada; os outros giram sem nunca ficar finos como papel */const VEH=pw==='tanque'||pw==='foices'||pw==='besta'||pw==='organo'||pw==='morteiro';if((VEH||pw==='carro')&&Math.abs(A.fd)<0.7&&p.ground&&state==='play'&&frame%3===0)splats.push({x:p.x+p.w/2+(Math.random()-0.5)*30,y:p.y+p.h,vx:(Math.random()-0.5)*1.6,vy:-0.5-Math.random()*0.8,t:16,c:'#d8c8a8'});
   if(pw==='carro'&&Math.abs(A.fd)<0.62&&state==='play'){drawCarroFront(Math.abs(A.fd));ctx.restore();return}
   ctx.scale(VEH?Math.sign(A.fd)*Math.max(0.74,Math.abs(A.fd)):A.fd,1);ctx.translate(-10,0);if(Math.abs(A.fd)<0.95&&!p.crouch){ctx.save();ctx.globalAlpha=(1-Math.abs(A.fd))*0.22;ell(10,30,9,2,'#000');ctx.restore()}
