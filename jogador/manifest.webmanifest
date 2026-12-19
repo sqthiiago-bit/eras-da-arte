@@ -1,0 +1,17 @@
+{
+  "name": "As Eras da Arte",
+  "short_name": "Eras da Arte",
+  "description": "Uma aventura pela história da arte, da Pré-História à Arte Contemporânea. Um jogo do Prof. Thiago Queiroz.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0d0b22",
+  "theme_color": "#0d0b22",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
