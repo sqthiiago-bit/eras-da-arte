@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>As Eras da Arte</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -246,6 +246,18 @@ body.vlay #stage:not(.full) .pad .j{grid-area:j;justify-self:center;margin:0;wid
 body.vlay #stage:not(.full) .stick{width:140px;height:140px;opacity:.6}
 body.vlay #stage:not(.full) .tools{margin-top:22px;padding-bottom:14px}
 @media (prefers-reduced-motion:reduce){body.vlay h1{animation:none}}
+
+/* v73b iPhone: texto sem aumentar sozinho ao deitar o celular; conteúdo fora do notch e da barra de baixo */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#stage.full{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage.full .inner{box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.fson,body.fson{overflow:hidden;overscroll-behavior:none}
+.iosfs{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#07061acc;-webkit-user-select:none;user-select:none}
+.iosfs .cd{max-width:360px;width:100%;background:#16153af5;color:var(--ink);border:1px solid #f2c94c66;border-radius:16px;padding:18px 18px 16px;box-shadow:0 10px 40px #000a;font:15px/1.45 Nunito,system-ui,sans-serif;text-align:left}
+.iosfs h3{margin:0 0 8px;font:800 19px/1.2 Nunito,system-ui,sans-serif;color:#f2c94c;text-align:center}
+.iosfs ol{margin:8px 0 14px;padding-left:22px}.iosfs li{margin:5px 0}.iosfs .sh{display:inline-block;vertical-align:-3px;width:16px;height:18px}
+.iosfs button{display:block;width:100%;min-height:46px;border:0;border-radius:12px;background:#f2c94c;color:#1a1033;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0b22">
@@ -4467,6 +4479,9 @@ function setMus(on){musOn=on;try{localStorage.setItem('leo-mus',on?'1':'0')}catc
   if(musG)musG.gain.value=on?1:0;musT0=0;musBtn.textContent=on?'♪ Música ligada':'♪ Música desligada';musBtn.setAttribute('aria-pressed',on)}
 setMus(musOn);
 musBtn.addEventListener('click',()=>{initAudio();if(ac&&ac.state==='suspended')ac.resume();setMus(!musOn)});
+/* iPhone: impede o zoom de pinça durante o jogo em tela cheia e religa o som se o sistema tiver pausado (ligação, outro app, tela bloqueada) assim que tocar na tela */
+document.addEventListener('gesturestart',e=>{if(full)e.preventDefault()},{passive:false});
+document.addEventListener('touchend',()=>{try{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else{ac.resume();musT0=0}});
 function float(x,y,txt,col){txt=String(txt);const num=txt.length<=10&&/\d/.test(txt);if(!num&&!(ph===0&&W&&!W.art&&!W.room&&!W.sist))return;if(txt.length>20){const L=floats.filter(f=>f.txt.length>20);if(L.length>=2)L[0].t=0;if(L.some(f=>f.txt===txt))return}let ny=y;for(let k=0;k<6;k++){const hit=floats.find(f=>Math.abs(f.y-ny)<13*(f.n||1)+2);if(!hit)break;ny=hit.y-13*(hit.n||1)-3}
   const st=txt.length>=40&&ph===0&&!(W&&W.art);if(st&&floats.some(f=>f.st&&f.txt===txt))return;if(st){const S=floats.filter(f=>f.st);if(S.length>=3)S[0].t=0}
@@ -10133,7 +10148,7 @@ function vitAura(gx,gy,vf,al,A,front){/* desenhado fora do contorno de tinta, pa
   const bF0=(Math.sin(t*0.045)+1)/2,bB0=(Math.sin(t*0.045-0.7)+1)/2,bF=bF0*bF0*(3-2*bF0),bB=bB0*bB0*(3-2*bB0),sw=Math.sin(ph)*0.45*run,sw2=Math.sin(ph-0.5)*0.45*run;
   const thF=-0.35-0.9*bF+sw+thr*(0.55+0.9*bF),thB=Math.PI+0.35+0.9*bB+sw2*0.9-thr*0.35;
   const bendF=0.18+0.32*(1-bF)+Math.abs(sw)*0.4+Math.sin(t*0.09)*0.06-thr*0.15,bendB=0.18+0.32*(1-bB)+Math.abs(sw2)*0.4+Math.sin(t*0.09-1)*0.06;
-  VITG=grow;/* os braços extras agora são desenhados pelo próprio Leonardo, logo abaixo dos braços dele (com cotovelo e punho de verdade) */
+  VITG=grow;/* v73: de vez em quando (uns 5 s depois de virar vitruviano e depois a cada uns 5 s) os braços abrem na pose do desenho por quase 2 s, entrando e saindo com mola suave; não abre durante um golpe */if(A){const c=(A.vg||0)%320;if((A.vg||0)<=1){A.vp=0;A.vpv=0}const want=(c>205&&c<315&&!p.cast)?1:0;A.vpv=((A.vpv||0)+(want-(A.vp||0))*0.03)*0.84;A.vp=Math.max(0,Math.min(1,(A.vp||0)+A.vpv));VITP=A.vp*Math.min(1,grow)}else VITP=0;/* os braços extras agora são desenhados pelo próprio Leonardo, logo abaixo dos braços dele (com cotovelo e punho de verdade) */
 }
  else{/* o segundo ombro: uma ombreira própria, com volume, costura e friso dourado, por cima da roupa; os braços de luz nascem dela (não saem da capa) */const CV=leoCos(),av=Math.abs(vf),g0=Math.min(1,((A&&A.vg)||30)/26),gr=Math.min(1,g0*1.6)*Math.min(1,(p.vit||40)/40),col=CV.bare?'#f2d2a8':CV.t,ol=CV.o||'#5a2a14';
   /* os brilhos ficam fora do contorno de tinta */if(INKLY&&ctx===INKLY){ctx.restore();ctx=mainCtx;ctx.save()}
@@ -10414,7 +10429,7 @@ function deathStep(e){if(e.dead===2||e.dvy===undefined){const d=Math.sign((e.x+e
   if(e.dead===30){/* desfaz em tinta colorida enquanto some */for(let k=0;k<10;k++)splats.push({x:e.x+e.w/2+e.dx+(Math.random()-0.5)*e.w,y:e.y+e.h*0.6+e.dy,vx:(Math.random()-0.5)*2.6,vy:-1.4-Math.random()*2,t:22,c:CORES[(k*3+ph)%17][1]})}}
 
 /* ---------- Leonardo novo (vindo da prévia aprovada): molas de comprimir/esticar, inclinação, braços com cotovelo, caderno com pincel mágico, manto com física e barba que balança ---------- */
-let VITX=false,VITG=1;
+let VITX=false,VITG=1,VITP=0;
 const LEO2=(()=>{
 const SKC='#e8b98e',INK='#5a3a1e',MAGIC=['#e2523a','#f2c94c','#3a6fd8','#2fb88a'],WINDF=0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2,eOut=t=>1-Math.pow(1-t,3);
@@ -10583,7 +10598,7 @@ function novoStep(L){const A=L.A,N=L.N,W=N.W,air=!L.ground,bk=L.bk,bt=bk?bk.t:0,
   else if(pwk==='heli'||profHeli)o=[[6.5,13.5],[12.8,15.5],0.5];else if(pwk==='orni')o=[[7.5,10.4],[12.4,11.4],0.5];else if(pwk==='paraquedas')o=(!p.ground&&keys.jump&&p.vy>0)?[[4,3],[16,2.5],0.4]:[[6,15],[14,15],0.4];
   if(o&&!L.cp&&!L.jet){bT=o[0];fT=o[1];pen=false;fK=o[2];fD=0.6}}
  {/* areia movediça (como na prévia): as mãos se debatem para o alto, cada uma num tempo; ao pular, os braços abrem num puxão para fora */const qs=p.qsArm||0;if(qs>0.15&&!L.cp&&!L.jet){if((p.qsPull||0)>0){bT=[-2.5,5];fT=[22,4]}else{const a=frame*0.33,b2=frame*0.29+1.7;bT=[-1.2+Math.cos(b2)*3.4,2.4+Math.sin(b2)*4.6];fT=[19.4+Math.sin(a)*3.2,0.6+Math.cos(a)*4.6]}pen=false;fK=0.4;fD=0.6}}
- spring(N.b,bT[0],bT[1],0.28,0.66);
+ if(VITX&&VITP>0.01&&!L.cp&&!L.jet){const k=VITP;bT=[bT[0]+(-1.6-bT[0])*k,bT[1]+(3.4-bT[1])*k];fT=[fT[0]+(19.6-fT[0])*k,fT[1]+(3.6-fT[1])*k];if(k>0.3)pen=false}spring(N.b,bT[0],bT[1],0.28,0.66);
  if(pen){N.f[0]=fT[0];N.f[1]=fT[1];N.f[2]=N.f[3]=0}else spring(N.f,fT[0],fT[1],fK,fD);
  W.pen=pen&&!L.cp;if(pen&&!L.cp&&frame%2===0){const tx=N.f[0]-1.8,ty=N.f[1]+2.4;spark(L.x+10+L.face*(tx-10),L.y+ty)}
  if(bk&&(!bin||bt>=24))L.cape=null;else capeStep(L);beardStep(L)}
@@ -10619,13 +10634,13 @@ api.draw=function(pw,paintC){const L=p.n2;if(!L)return;{const m=ctx.getTransform
  const idle=!moving&&!air,bob=moving&&!air?Math.abs(Math.sin(wa))*1.8*RR:0,br=idle?Math.sin(frame*0.045):0;
  const LT=()=>{ctx.save();ctx.translate(10,27);ctx.rotate(N.ln);ctx.translate(-10,-27-bob);if(idle){ctx.translate(10,26);ctx.scale(1+br*0.018,1+br*0.025);ctx.translate(-10,-26)}};
  const bookOut=W.bk>0.3,eb=ik(7.4,13.8,N.b[0],N.b[1],bookOut?8.3:5.8,bookOut?8.3:5.6,1),C=armC();
- if(VITX){/* braço de trás de baixo: segue o de cima com atraso (sobreposição) e abre um pouco mais */const g=Math.max(0.05,VITG);if(!N.b2)N.b2=[N.b[0],N.b[1]+4.4,0,0];spring(N.b2,N.b[0]-1.4+Math.sin(frame*0.05)*0.8,N.b[1]+4.8+Math.cos(frame*0.06)*0.6,0.16,0.62);const sx=7.6,sy=17.6,eb2=ik(sx,sy,sx+(N.b2[0]-sx)*g,sy+(N.b2[1]-sy)*g,5.6*g,5.4*g,1);LT();ctx.globalAlpha*=Math.min(1,g*1.4);armSeg(sx,sy,eb2,C.s);if(g>0.5)hand(eb2,C.cuff);ctx.restore()}LT();armSeg(7.4,13.8,eb,C.s);hand(eb,C.cuff);ctx.restore();
+ if(VITX){/* braço de trás de baixo: segue o de cima com atraso (sobreposição) e abre um pouco mais */const g=Math.max(0.05,VITG);if(!N.b2)N.b2=[N.b[0],N.b[1]+4.4,0,0];{const k=VITP,tx=N.b[0]-1.4+Math.sin(frame*0.05)*0.8,ty=N.b[1]+4.8+Math.cos(frame*0.06)*0.6;spring(N.b2,tx+(-4.5-tx)*k,ty+(18.4-ty)*k,0.16,0.62)}const sx=7.6,sy=17.6,eb2=ik(sx,sy,sx+(N.b2[0]-sx)*g,sy+(N.b2[1]-sy)*g,5.6*g,5.4*g,1);LT();ctx.globalAlpha*=Math.min(1,g*1.4);armSeg(sx,sy,eb2,C.s);if(g>0.5)hand(eb2,C.cuff);ctx.restore()}LT();armSeg(7.4,13.8,eb,C.s);hand(eb,C.cuff);ctx.restore();
  leoLeg(...legs[0]);leoLeg(...legs[1]);LT();
  LEOFX.dive=1;LEOFX.noHead=true;leoBody(0,air,pw);LEOFX.dive=0;LEOFX.noHead=false;circ(7.4,12.8,1.5,'#d9b04a');circ(7.4,12.8,0.7,'#8a5a1a');
  if(bookOut){drawBook(L,N.b);bookThumb(L,N.b)}
  ctx.save();ctx.translate(10,12.6);ctx.rotate(LEOFX.tilt);ctx.scale(LEOFX.headS||1,1);ctx.translate(-10,-12.6);leoHead();ctx.restore();
  const writing=W.st==='write'||(W.st==='open'&&W.t>=12),ef=ik(6.4,16.2,N.f[0],N.f[1],(bookOut?6.3:5.8)+1.2,(bookOut?6.1:5.6)+0.6,1);
- if(VITX){/* braço da frente de baixo: nasce de um ombro próprio logo abaixo do ombro de cima, acompanha o golpe e o passo com atraso, mão aberta */const g=Math.max(0.05,VITG);if(!N.f2)N.f2=[N.f[0],N.f[1]+4.4,0,0];spring(N.f2,N.f[0]+1.2+Math.sin(frame*0.05+1)*0.8,N.f[1]+4.6+Math.cos(frame*0.06+1)*0.6,0.15,0.62);const sx=6.6,sy=19.6,ef2=ik(sx,sy,sx+(N.f2[0]-sx)*g,sy+(N.f2[1]-sy)*g,6.6*g,6*g,1);const ga=ctx.globalAlpha;ctx.globalAlpha=ga*Math.min(1,g*1.4);armFull(sx,sy,ef2);if(g>0.5)hand(ef2,C.cuff,false);ctx.globalAlpha=ga}armFull(6.4,16.2,ef);if(L.cp||L.jet){castBrush(L,ef)}else{L.trl=null;drawBrush(ef,writing)}hand(ef,C.cuff,!!(L.cp||L.jet)||writing);
+ if(VITX){/* braço da frente de baixo: nasce de um ombro próprio logo abaixo do ombro de cima, acompanha o golpe e o passo com atraso, mão aberta */const g=Math.max(0.05,VITG);if(!N.f2)N.f2=[N.f[0],N.f[1]+4.4,0,0];{const k=VITP,tx=N.f[0]+1.2+Math.sin(frame*0.05+1)*0.8,ty=N.f[1]+4.6+Math.cos(frame*0.06+1)*0.6;spring(N.f2,tx+(20.5-tx)*k,ty+(19.8-ty)*k,0.15,0.62)}const sx=6.6,sy=19.6,ef2=ik(sx,sy,sx+(N.f2[0]-sx)*g,sy+(N.f2[1]-sy)*g,6.6*g,6*g,1);const ga=ctx.globalAlpha;ctx.globalAlpha=ga*Math.min(1,g*1.4);armFull(sx,sy,ef2);if(g>0.5)hand(ef2,C.cuff,false);ctx.globalAlpha=ga}armFull(6.4,16.2,ef);if(L.cp||L.jet){castBrush(L,ef)}else{L.trl=null;drawBrush(ef,writing)}hand(ef,C.cuff,!!(L.cp||L.jet)||writing);
  if(paintC&&!writing){/* poder de tinta: brilho na ponta do pincel */circ(ef[2]+6.6,ef[3]-7,3+Math.sin(frame*.16),paintC)}
  ctx.restore();ctx.restore()};
 /* virada: quadro de frente desenhado com o mesmo capricho do perfil (volume, luz, manto atrás, mãos e pincel mágico, barba que balança, piscar) */
@@ -10635,7 +10650,7 @@ api.front=function(pw){const C=leoCos(),bare=C.bare,SK='#e8b98e',SKD='#c99068',B
  const KC=capeCols();/* manto atrás, aparecendo dos dois lados dos ombros e abrindo embaixo */if(!bare||true){const hem=26.5+Math.sin(frame*0.08)*0.4;const g=ctx.createLinearGradient(0,12,0,hem);g.addColorStop(0,KC.m);g.addColorStop(1,KC.d);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(3.4,12.6);ctx.quadraticCurveTo(0.2,19,-0.6+sw*0.4,hem);ctx.quadraticCurveTo(10,hem+1.2,20.6-sw*0.4,hem);ctx.quadraticCurveTo(19.8,19,16.6,12.6);ctx.closePath();ctx.fill();ctx.strokeStyle=KC.o;ctx.lineWidth=0.8;ctx.stroke();ctx.strokeStyle=KC.tr;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(-0.6+sw*0.4,hem);ctx.quadraticCurveTo(10,hem+1.2,20.6-sw*0.4,hem);ctx.stroke();ctx.strokeStyle='rgba(8,24,30,.4)';ctx.lineWidth=0.5;for(const x of [1.6,18.4]){ctx.beginPath();ctx.moveTo(x+(x<10?1.4:-1.4),15);ctx.lineTo(x,hem-0.6);ctx.stroke()}}
  /* pernas e botas com sombra */const step=Math.sin((p.an&&p.an.ph)||0)*run;for(const [lx,o] of [[5.8,step],[10.4,-step]]){ctx.fillStyle=bare?'#d8a27a':'#4a2f1f';ctx.fillRect(lx,23.5-Math.max(0,o)*1.2,3.8,4.6);ctx.fillStyle=bare?'#c08a62':'#3a2416';ctx.fillRect(lx+2.6,23.5-Math.max(0,o)*1.2,1.2,4.6);ctx.fillStyle=bare?'#8a5a2a':'#2a1a10';ctx.beginPath();ctx.ellipse(lx+1.9,29-Math.max(0,o)*1.2,3,1.6,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(lx+1.2,28.4-Math.max(0,o)*1.2,1.2,0.5,0,0,7);ctx.fill()}
  /* braço de trás (esquerdo dele, à direita na tela) solto ao lado do corpo */const arm=(sx,sy,ex,ey,hx,hy,col)=>{const E=[ex,ey,hx,hy];armSeg(sx,sy,E,col);hand(E,AC.cuff)};
- if(VITX&&VITG>0.3){/* de frente: o segundo braço sai logo abaixo do primeiro, um pouco mais aberto */const g=VITG,sw2=Math.sin(frame*0.12-0.8)*0.6;arm(16.4,17.2,16.4+(4.2+sw2*0.3)*g,17.2+3.6*g,16.4+(4.4+sw2*0.4)*g,17.2+7.6*g,AC.s)}arm(16.2,13.6,18.2+sw*0.3,18.4,17.6+sw*0.4,22.6,AC.s);
+ if(VITX&&VITG>0.3){/* de frente: o segundo braço sai logo abaixo do primeiro, um pouco mais aberto */const g=VITG,sw2=Math.sin(frame*0.12-0.8)*0.6;const k=VITP,M=(u,v)=>u+(v-u)*k;arm(16.4,17.2,M(16.4+(4.2+sw2*0.3)*g,21.2),M(17.2+3.6*g,17.2),M(16.4+(4.4+sw2*0.4)*g,25.6),M(17.2+7.6*g,17.4),AC.s)}{const k=VITX?VITP:0,M=(u,v)=>u+(v-u)*k;arm(16.2,13.6,M(18.2+sw*0.3,20.4),M(18.4,9.8),M(17.6+sw*0.4,23.6),M(22.6,5.6),AC.s)}
  /* túnica com volume: sombra dos lados, luz no meio, gola dourada, cinto e fivela */const g2=ctx.createLinearGradient(2,0,18,0);g2.addColorStop(0,C.s||C.t);g2.addColorStop(0.42,C.h||C.t);g2.addColorStop(0.6,C.t);g2.addColorStop(1,C.s||C.t);ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(4.2,12.4);ctx.quadraticCurveTo(10,10.8,15.8,12.4);ctx.lineTo(17.6,26);ctx.quadraticCurveTo(10,27.6+Math.sin(frame*0.3)*0.3*run,2.4,26);ctx.closePath();ctx.fill();ctx.strokeStyle=C.o||'#3a1a10';ctx.lineWidth=0.8;ctx.stroke();
  ctx.strokeStyle=C.s||'#5a1a16';ctx.lineWidth=0.6;for(const [a,b,c,d] of [[6.6,16,5.8,26.2],[10,21,10,27],[13.4,16,14.2,26.2]]){ctx.beginPath();ctx.moveTo(a,b);ctx.quadraticCurveTo((a+c)/2+0.4,(b+d)/2,c,d);ctx.stroke()}
  if(C.x==='fur'){ctx.fillStyle='#4a2c10';[[7,17],[13,20],[9,23]].forEach(([a,b])=>{ctx.beginPath();ctx.ellipse(a,b,1.4,1,0,0,7);ctx.fill()})}
@@ -10659,7 +10674,7 @@ api.front=function(pw){const C=leoCos(),bare=C.bare,SK='#e8b98e',SKD='#c99068',B
  ctx.fillStyle=BR;ctx.beginPath();ctx.moveTo(6.6,10);ctx.quadraticCurveTo(10,8.2,13.4,10);ctx.quadraticCurveTo(10,9.7,6.6,10);ctx.fill();ctx.strokeStyle='#b8a890';ctx.lineWidth=0.4;ctx.beginPath();ctx.moveTo(9,10.6);ctx.quadraticCurveTo(10,11.2,11,10.6);ctx.stroke();
  /* barrete com volume e friso dourado (ou o chapéu do figurino) */if(!C.hat){const gh=ctx.createLinearGradient(0,-4,0,3);gh.addColorStop(0,'#6a4c84');gh.addColorStop(1,'#3e2c52');ctx.fillStyle=gh;ctx.beginPath();ctx.moveTo(1.4,2.6);ctx.quadraticCurveTo(2,-3.6+(LEOFX.fly||0)*0.2,10,-4);ctx.quadraticCurveTo(18,-3.6,18.6,2.6);ctx.closePath();ctx.fill();ctx.strokeStyle='#1a1024';ctx.lineWidth=0.7;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(4.6,0.4);ctx.quadraticCurveTo(7,-2.6,10.6,-3);ctx.stroke();ctx.fillStyle='#2a1d36';ctx.beginPath();ctx.ellipse(10,2.6,9,1.8,0,0,7);ctx.fill();ctx.strokeStyle='#c9a24a';ctx.lineWidth=0.7;ctx.beginPath();ctx.ellipse(10,2.2,8.6,1.3,0,Math.PI*0.05,Math.PI*0.95);ctx.stroke();circ(10,-0.4,0.9,'#c9a24a');circ(10,-0.4,0.4,'#a8322d')}else if(C.hat==='none'){}else{ctx.save();ctx.translate(-0.6,0);cosHat(C);ctx.restore()}
  ctx.restore();
- /* braço da frente com o pincel mágico na mão */if(VITX&&VITG>0.3){const g=VITG,sw2=Math.sin(frame*0.12-0.8)*0.6,E3=[3.6-(4.2-sw2*0.3)*g,17.2+3.6*g,3.6-(4.4-sw2*0.4)*g,17.2+7.6*g];armSeg(3.6,17.2,E3,AC.t);hand(E3,AC.cuff,false)}const E2=[2.2-sw*0.3,18.2,3.8,21.6];armSeg(3.8,13.6,E2,AC.t);if(pw!=='carro'){const hx=3.8,hy=21.6;ctx.strokeStyle='#7a4a22';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx+0.6,hy+1.6);ctx.lineTo(hx-1.6,hy-7.4);ctx.stroke();ctx.strokeStyle='#c8c8d0';ctx.lineWidth=1.9;ctx.beginPath();ctx.moveTo(hx-1.1,hy-5.4);ctx.lineTo(hx-1.35,hy-6.4);ctx.stroke();api.glow(hx-1.7,hy-7.9)}hand(E2,AC.cuff,true);
+ /* braço da frente com o pincel mágico na mão */if(VITX&&VITG>0.3){const g=VITG,sw2=Math.sin(frame*0.12-0.8)*0.6,k=VITP,M=(u,v)=>u+(v-u)*k,E3=[M(3.6-(4.2-sw2*0.3)*g,-1.2),M(17.2+3.6*g,17.2),M(3.6-(4.4-sw2*0.4)*g,-5.6),M(17.2+7.6*g,17.4)];armSeg(3.6,17.2,E3,AC.t);hand(E3,AC.cuff,false)}const k5=VITX?VITP:0,M5=(u,v)=>u+(v-u)*k5,E2=[M5(2.2-sw*0.3,-0.4),M5(18.2,9.8),M5(3.8,-3.6),M5(21.6,5.6)];armSeg(3.8,13.6,E2,AC.t);if(pw!=='carro'){const hx=E2[2],hy=E2[3];ctx.strokeStyle='#7a4a22';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx+0.6,hy+1.6);ctx.lineTo(hx-1.6,hy-7.4);ctx.stroke();ctx.strokeStyle='#c8c8d0';ctx.lineWidth=1.9;ctx.beginPath();ctx.moveTo(hx-1.1,hy-5.4);ctx.lineTo(hx-1.35,hy-6.4);ctx.stroke();api.glow(hx-1.7,hy-7.9)}hand(E2,AC.cuff,true);
  ctx.restore()};
 return api})();
 
@@ -11965,7 +11980,7 @@ function showTitle(){
   const tryCode=()=>{const v=(pin.value||'').normalize('NFD').replace(/[^a-zA-Z]/g,'').toUpperCase();if(v==='DAVINCI'){unlockUpTo(PH.length-1);profAll=true;try{localStorage.setItem('leo-prof','1')}catch(e){};showTitle();const m=card.querySelector('.tt-label');if(m){m.textContent='Todos os ataques liberados em todas as eras!';m.style.color='#2f9e55'}}
     else{const m=card.querySelector('#pmsg');m.textContent='Código incorreto. Digite DAVINCI, tudo junto.';m.style.color='#c8442c';m.style.fontSize='15px'}};
   if(pok)pok.addEventListener('click',tryCode);if(pin)pin.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryCode()}});
-  const stf=card.querySelector('#stf');if(stf)stf.addEventListener('click',()=>{enterFull();go(0)});
+  const stf=card.querySelector('#stf');if(stf)stf.addEventListener('click',()=>{iosTip(()=>{enterFull();go(0)})});
   card.querySelectorAll('[data-ph]').forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.ph<=unlocked)go(+b.dataset.ph)}));
   {const fb=card.querySelector('#fim');if(fb)fb.addEventListener('click',()=>{initAudio();newGame(PH.length-1);startEnding()})}
   card.querySelectorAll('[data-art]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.art;go(n);hide();state='play';enterArt()}))}
@@ -11977,7 +11992,7 @@ function resizeView(){let w=512;if(full){const ww=innerWidth,hh=innerHeight;w=Ma
   if(shade.width!==VW*2){shade.width=VW*2;shade.height=VH*2}}
 addEventListener('resize',()=>setTimeout(resizeView,60));if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(resizeView,200));
 function enterFull(){
-  full=true;stage.classList.add('full');stage.classList.remove('vert');resizeView();setTimeout(resizeView,300);
+  full=true;try{document.documentElement.classList.add('fson');document.body.classList.add('fson')}catch(e){}stage.classList.add('full');stage.classList.remove('vert');resizeView();setTimeout(resizeView,300);
   try{const de=document.documentElement;const r=stage.requestFullscreen?stage.requestFullscreen({navigationUI:'hide'}):stage.webkitRequestFullscreen&&stage.webkitRequestFullscreen();
     const lock=()=>{try{const q=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(q&&q.catch)q.catch(()=>{})}catch(e){}};
     if(r&&r.then)r.then(lock,()=>{});else lock()}catch(e){}}
@@ -11986,12 +12001,20 @@ let autoFull=false,fsOff=false;function fsReal(){return !!(document.fullscreenEl
 for(const ev of ['pointerup','touchend','click','keydown'])addEventListener(ev,fsTry,true);
 addEventListener('resize',()=>setTimeout(autoFullCheck,120));if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(autoFullCheck,250));setInterval(autoFullCheck,700);
 function exitFull(){
-  full=false;fsOff=innerWidth>innerHeight;autoFull=false;stage.classList.remove('full','vert');resizeView();
+  full=false;try{document.documentElement.classList.remove('fson');document.body.classList.remove('fson')}catch(e){}fsOff=innerWidth>innerHeight;autoFull=false;stage.classList.remove('full','vert');resizeView();
   try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
   if(document.fullscreenElement||document.webkitFullscreenElement){try{const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
 const onFs=()=>{const fe=document.fullscreenElement||document.webkitFullscreenElement;if(!fe&&full&&wasReal)exitFull();wasReal=!!fe};
 document.addEventListener('fullscreenchange',onFs);document.addEventListener('webkitfullscreenchange',onFs);
-document.getElementById('fsBtn').addEventListener('click',()=>{initAudio();enterFull()});
+/* no iPhone o Safari não deixa a página ocupar a tela toda: na primeira vez, um aviso mostra como abrir o jogo pela Tela de Início (aí ele abre como app, em tela cheia) */
+function iosNoFs(){try{return /iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&!(stage.requestFullscreen||stage.webkitRequestFullscreen)}catch(e){return false}}
+function iosTip(next){let seen=false;try{seen=sessionStorage.getItem('leo-iosfs')==='1'}catch(e){}if(!iosNoFs()||seen||document.querySelector('.iosfs')){next();return}
+ try{sessionStorage.setItem('leo-iosfs','1')}catch(e){}
+ const ov=document.createElement('div');ov.className='iosfs';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+ const sh='<svg class="sh" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1v10M4.5 4.5L8 1l3.5 3.5M5 7.5H2.5v9h11v-9H11" fill="none" stroke="#9fd0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ ov.innerHTML='<div class="cd"><h3>Tela cheia no iPhone</h3><div>No iPhone, o jogo fica em tela cheia quando você abre ele como app:</div><ol><li>Toque em Compartilhar '+sh+' (se não aparecer, toque antes em •••).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Abra o jogo pelo ícone novo.</li></ol><button type="button">Entendi</button></div>';
+ document.body.appendChild(ov);const b=ov.querySelector('button');b.addEventListener('click',()=>{ov.remove();next()});try{b.focus()}catch(e){}}
+document.getElementById('fsBtn').addEventListener('click',()=>{initAudio();iosTip(enterFull)});
 document.getElementById('xfs').addEventListener('click',exitFull);
 document.getElementById('vert').addEventListener('click',()=>stage.classList.add('vert'));
 
