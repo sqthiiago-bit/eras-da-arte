@@ -9955,29 +9955,30 @@ function actor2(o,x,y,face,P){P=P||{};
   ctx.save();ctx.translate(x+10,y+30);ctx.scale(face*0.5,0.5);ctx.lineJoin='round';ctx.lineCap='round';
   /* passo no estilo do gladiador: o pé de apoio fica plantado e desliza para trás junto com o corpo; o outro sobe num arco suave e avança */
   const SL=(P.stride||9)*spd;
-  const foot=(q)=>{q=((q%(2*Math.PI))+2*Math.PI)%(2*Math.PI);if(q<Math.PI)return [SL/2-q/Math.PI*SL,0,0];const u=(q-Math.PI)/Math.PI,e=u*u*(3-2*u);const lift=Math.sin(u*Math.PI);return [-SL/2+e*SL,-lift*4.2*spd,lift]};
+  const NAT=P.gait==='nat',foot=(q)=>{q=((q%(2*Math.PI))+2*Math.PI)%(2*Math.PI);if(q<Math.PI){const sq=q/Math.PI;/* passo natural: o calcanhar toca primeiro (ponta para cima) e no fim do apoio o calcanhar sobe e o pé empurra pela ponta */const r=NAT?(sq<0.16?-0.32*(1-sq/0.16):sq>0.7?0.55*(sq-0.7)/0.3:0)*spd:0;return [SL/2-sq*SL,0,0,r]}const u=(q-Math.PI)/Math.PI,e=u*u*(3-2*u);const lift=Math.sin(u*Math.PI),r=NAT?(u<0.3?0.55*(1-u/0.3):u>0.8?-0.32*(u-0.8)/0.2:0)*spd:0;return [-SL/2+e*SL,-lift*4.2*spd,NAT?0:lift,r]};
   let FF,FB;if(wk===undefined){const ff=P.ff||[1.4,0],bf=P.bf||[-1.4,0];FF=[ff[0]*2,-(ff[1]||0)*2,ff[2]||0];FB=[bf[0]*2,-(bf[1]||0)*2,bf[2]||0]}else{FF=foot(wk);FB=foot(wk+Math.PI);FF[0]+=2.6;FB[0]-=1.4}
   const bob=wk===undefined?brth*0.35:-Math.abs(Math.sin(wk))*1.5*spd+0.6*spd;
   const hipX=(P.hip||0)*2+(wk===undefined?Math.sin(T0*0.021+ph0)*0.4:0),hipY=-27+cr*7+bob+(P.hipY||0)*2;
-  const leg=(F,far)=>{const hx=hipX+(far?-1.6:1.6),hy=hipY,ax=F[0]+(far?-0.6:0.6),ay=F[1]-3.2,kn=a2ik(hx,hy,ax,ay,12.6,12,-1),col=dress?(far?SKD:SK):(far?PANTD:PANT);
+  const leg=(F,far)=>{const hx=hipX+(far?-1.6:1.6),hy=hipY,ax=F[0]+(far?-0.6:0.6)-Math.max(0,F[3]||0)*1.4,ay=F[1]-3.2-Math.max(0,F[3]||0)*6.2-Math.max(0,-(F[3]||0))*0.6,kn=a2ik(hx,hy,ax,ay,12.6,12,-1),col=dress?(far?SKD:SK):(far?PANTD:PANT);
     a2seg(hx,hy,kn[0],kn[1],far?6.2:6.6,col);a2seg(kn[0],kn[1],ax,ay,far?5:5.4,col);if(!dress){ctx.fillStyle=a2c(col,0.18);ctx.beginPath();ctx.ellipse((hx+kn[0])/2+1.2,(hy+kn[1])/2,1,3.6,Math.atan2(kn[1]-hy,kn[0]-hx)-Math.PI/2,0,7);ctx.fill()}
-    /* sapato de perfil: rola do calcanhar para a ponta no balanço */ctx.save();ctx.translate(ax,ay+3.2);ctx.rotate(-(F[2]||0)*0.35);ctx.fillStyle=A2K;ctx.beginPath();ctx.moveTo(-3.4,-4.2);ctx.lineTo(2.6,-4.2);ctx.quadraticCurveTo(7.6,-3.4,8,-0.4);ctx.lineTo(8,0.6);ctx.lineTo(-4,0.6);ctx.closePath();ctx.fill();ctx.fillStyle=far?a2c(SHOE,-0.1):SHOE;ctx.beginPath();ctx.moveTo(-2.8,-3.6);ctx.lineTo(2.4,-3.6);ctx.quadraticCurveTo(6.8,-3,7.2,-0.6);ctx.lineTo(-3.2,-0.6);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-1.8,-3.4,4.6,0.8);ctx.restore();return kn};
+    /* sapato de perfil: rola do calcanhar para a ponta no balanço */ctx.save();ctx.translate(ax,ay+3.2);ctx.rotate(-(F[2]||0)*0.35+(F[3]||0));ctx.fillStyle=A2K;ctx.beginPath();ctx.moveTo(-3.4,-4.2);ctx.lineTo(2.6,-4.2);ctx.quadraticCurveTo(7.6,-3.4,8,-0.4);ctx.lineTo(8,0.6);ctx.lineTo(-4,0.6);ctx.closePath();ctx.fill();ctx.fillStyle=far?a2c(SHOE,-0.1):SHOE;ctx.beginPath();ctx.moveTo(-2.8,-3.6);ctx.lineTo(2.4,-3.6);ctx.quadraticCurveTo(6.8,-3,7.2,-0.6);ctx.lineTo(-3.2,-0.6);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-1.8,-3.4,4.6,0.8);ctx.restore();return kn};
   /* ombros e braços (IK); a mão fecha em volta da ferramenta: palma, ferramenta, e por cima os dedos */
   const SHY=-18.4;let res={};
   const armDraw=(front)=>{const tgt=front?P.fh:P.bh,col=front?R:R2,cuffC=front?a2c(R,-0.15):a2c(R2,-0.15),sx=hipX+(front?3:-2.8),sy0=SHY;
     /* ombro no espaço do tronco (que gira no quadril) */const cl=Math.cos(lean),sl=Math.sin(lean),Sx=hipX+(sx-hipX)*cl-(sy0)*sl,Sy=hipY+(sx-hipX)*sl+(sy0)*cl;
-    let t;if(tgt)t=L(tgt);else{/* braço solto: balança oposto à perna, cotovelo levemente dobrado, com atraso */const sw=(wk===undefined?brth*0.04:Math.sin(wk+(front?Math.PI:0))*0.42*spd);const a=Math.PI/2+sw-lean*0.6;t=[Sx+Math.cos(a)*17.5+(front?1:-0.5),Sy+Math.sin(a)*17.5]}
+    let t;if(tgt)t=L(tgt);else{/* braço solto: balança oposto à perna, cotovelo levemente dobrado, com atraso */const sw=(wk===undefined?brth*0.04:Math.sin(wk+(front?Math.PI:0))*0.42*spd);const a=Math.PI/2+sw-lean*0.6,rr=19.3-Math.max(0,front?-sw:sw)*2.4;t=[Sx+Math.cos(a)*rr+(front?0.6:-0.3),Sy+Math.sin(a)*rr]}
     const e=a2ik(Sx,Sy,t[0],t[1],10.8,10.2,front?1:1);a2seg(Sx,Sy,e[0],e[1],front?5.6:5.2,col);a2seg(e[0],e[1],e[2],e[3],front?4.8:4.4,col);
     const fa=Math.atan2(e[3]-e[1],e[2]-e[0]);/* punho da manga */ctx.strokeStyle=cuffC;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e[2]-Math.cos(fa)*1.6-Math.sin(fa)*2.4,e[3]-Math.sin(fa)*1.6+Math.cos(fa)*2.4);ctx.lineTo(e[2]-Math.cos(fa)*1.6+Math.sin(fa)*2.4,e[3]-Math.sin(fa)*1.6-Math.cos(fa)*2.4);ctx.stroke();
     const wr=(front?P.wristF:P.wristB)||0,tool=front?P.tool:P.btool,tA=front?P.toolA:P.btoolA,open=front?P.fopen:P.bopen,skc=front?SK:SKD;
-    const ha=(front&&P.fhA!==undefined)?P.fhA:fa+wr;ctx.save();ctx.translate(e[2],e[3]);
+    const ha=(front&&P.fhA!==undefined)?P.fhA:fa+wr;ctx.save();ctx.translate(e[2],e[3]);if(!front&&P.bNoHand){/* a mão de trás é desenhada pela cena (ex.: segurando um tijolo) */ctx.restore();res.b={hand:W(e[2],e[3]),elbow:W(e[0],e[1]),tip:null,ang:ha,sh:W(Sx,Sy)};return}
     const palm=()=>{ctx.save();ctx.rotate(ha);ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(1.6,0,3.1,2.7,0,0,7);ctx.fill();ctx.fillStyle=skc;ctx.beginPath();ctx.ellipse(1.6,0,2.45,2.05,0,0,7);ctx.fill();ctx.restore()};
     palm();let tip=null;
     if(tool){/* com fhA a ferramenta nasce no centro da palma (a mão segura por cima, como um tijolo); sem ele, como antes */const pa=front&&P.fhA!==undefined,ang=tA!==undefined?tA:ha,ox=pa?Math.cos(ha)*1.6:Math.cos(ang)*1.6,oy=pa?Math.sin(ha)*1.6:Math.sin(ang)*1.6;ctx.save();ctx.translate(ox,oy);ctx.rotate(ang);ctx.scale(2,2);const tp=tool(ctx);ctx.restore();
       if(tp){const cx=Math.cos(ang),sn=Math.sin(ang),lx=tp[0]*2,ly=tp[1]*2;tip=[e[2]+ox+lx*cx-ly*sn,e[3]+oy+lx*sn+ly*cx]}
       /* dedos fechados por cima do cabo */if(!(front&&P.fNoFing)){ctx.save();ctx.rotate(tA!==undefined?tA:ha);ctx.strokeStyle=A2K;ctx.lineWidth=2.5;for(let f=0;f<3;f++){ctx.beginPath();ctx.moveTo(0.6+f*1.2,-1.9);ctx.lineTo(0.9+f*1.2,1.6);ctx.stroke()}ctx.strokeStyle=skc;ctx.lineWidth=1.5;for(let f=0;f<3;f++){ctx.beginPath();ctx.moveTo(0.6+f*1.2,-1.9);ctx.lineTo(0.9+f*1.2,1.6);ctx.stroke()}ctx.restore()}}
-    else if(open){ctx.save();ctx.rotate(ha);ctx.strokeStyle=A2K;ctx.lineWidth=2.1;for(let f=0;f<4;f++){const a=-0.5+f*0.33;ctx.beginPath();ctx.moveTo(3.2,0);ctx.lineTo(3.2+Math.cos(a)*3.4,Math.sin(a)*3.4);ctx.stroke()}ctx.beginPath();ctx.moveTo(1.4,-1.4);ctx.lineTo(2.6,-4);ctx.stroke();ctx.strokeStyle=skc;ctx.lineWidth=1.2;for(let f=0;f<4;f++){const a=-0.5+f*0.33;ctx.beginPath();ctx.moveTo(3.2,0);ctx.lineTo(3.2+Math.cos(a)*3.4,Math.sin(a)*3.4);ctx.stroke()}ctx.beginPath();ctx.moveTo(1.4,-1.4);ctx.lineTo(2.6,-4);ctx.stroke();ctx.restore()}
-    else if(!(front&&P.fCurl!==undefined)){ctx.save();ctx.rotate(ha);ctx.strokeStyle=a2c(skc,-0.25);ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(2.4,-1.6);ctx.lineTo(2.6,1.4);ctx.stroke();ctx.restore()}
+    else if(open){ctx.save();ctx.rotate(ha);const FG=[[-1.45,-0.3,2.5],[-0.5,-0.1,3.1],[0.45,0.08,3],[1.35,0.27,2.4]];for(const [lw,col] of [[2.3,A2K],[1.45,skc]]){ctx.strokeStyle=col;ctx.lineWidth=lw;for(const [oy,a,l] of FG){ctx.beginPath();ctx.moveTo(3.4,oy*0.8);ctx.lineTo(3.4+Math.cos(a)*l,oy*0.8+Math.sin(a)*l+oy*0.25);ctx.stroke()}ctx.beginPath();ctx.moveTo(1.8,-1.6);ctx.quadraticCurveTo(2.4,-3.3,3.5,-3.9);ctx.stroke()}
+      ctx.fillStyle=skc;ctx.beginPath();ctx.ellipse(2,0,2.3,1.95,0,0,7);ctx.fill();ctx.strokeStyle=a2c(skc,-0.22);ctx.lineWidth=0.45;ctx.beginPath();ctx.arc(1.6,0.3,1.3,-0.6,1.2);ctx.stroke();ctx.restore()}
+    else if(!(front&&P.fCurl!==undefined)){ctx.save();ctx.rotate(ha);ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(4,0.7,2.05,1.95,0.3,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(2.5,-2.1,1.75,1.25,-0.55,0,7);ctx.fill();ctx.fillStyle=skc;ctx.beginPath();ctx.ellipse(4,0.7,1.4,1.3,0.3,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(2,0.1,2.2,1.85,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(2.5,-2.1,1.1,0.65,-0.55,0,7);ctx.fill();ctx.strokeStyle=a2c(skc,-0.28);ctx.lineWidth=0.45;ctx.beginPath();ctx.moveTo(3.5,-0.6);ctx.quadraticCurveTo(4.3,0.2,4,1.6);ctx.moveTo(4.6,-0.1);ctx.quadraticCurveTo(5.2,0.7,4.8,1.8);ctx.stroke();ctx.restore()}
     if(front&&P.fCurl!==undefined){/* dedos que abrem e fecham aos poucos (0 = aberta, 1 = fechada em volta do objeto), desenhados por cima do que a mão segura;
       fUp (0..1) vira a mão com a palma para cima, os dedos juntos por baixo do objeto e as pontas curvadas para cima */const kc=Math.max(0,Math.min(1,P.fCurl)),up=Math.max(0,Math.min(1,P.fUp||0)),lp=(a,b)=>a+(b-a)*up;ctx.save();ctx.rotate(ha);ctx.lineCap='round';
       for(const [lw,col] of [[2.1,A2K],[1.25,skc]]){ctx.strokeStyle=col;ctx.lineWidth=lw;for(let f=0;f<4;f++){const by=-1.35+f*0.9,bx=3.2,uy=-0.95+f*0.32,m=(A,B)=>A+(B-A)*kc;
@@ -9986,6 +9987,7 @@ function actor2(o,x,y,face,P){P=P||{};
           ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(x1,y1,x2,y2);ctx.stroke()}
         ctx.beginPath();ctx.moveTo(lp(1.6-0.8*kc,1.4),lp(-1.5,-1.2));ctx.quadraticCurveTo(lp(2.8,1.5),lp(-2.5+0.5*kc,-2.5),lp(3.9+0.7*kc,2.1),lp(-2.4+0.9*kc,-3.6));ctx.stroke()}ctx.restore()}
     ctx.restore();const hw=W(e[2],e[3]),ew=W(e[0],e[1]);const r={hand:hw,elbow:ew,tip:tip?W(tip[0],tip[1]):null,ang:ha,sh:W(Sx,Sy)};if(front)res.f=r;else res.b=r};
+  /* sombra no chão, embaixo dos pés (o pé que sobe deixa a sombra um pouco menor) */if(!P.noSh){const lf=Math.max(-FF[1],-FB[1],0),mx=(FF[0]+FB[0])/2+1,rx=Math.max(10,9+Math.abs(FF[0]-FB[0])*0.55)-lf*0.3;ctx.fillStyle='rgba(20,12,6,.28)';ctx.beginPath();ctx.ellipse(mx,0.6,rx,3.2,0,0,7);ctx.fill()}
   /* ---- ordem: braço de trás, perna de trás, perna da frente, roupa, cabeça, braço da frente ---- */
   if(!P.bOver)armDraw(false);
   leg(FB,true);leg(FF,false);
@@ -10008,6 +10010,7 @@ function actor2(o,x,y,face,P){P=P||{};
   }
   ctx.restore();
   armDraw(true);if(P.bOver)armDraw(false);
+  {/* onde fica a orelha (para o estetoscópio e afins) */const ht2=(P.head||0)+(wk===undefined?brth*0.02:Math.sin(wk*2-0.6)*0.035*spd),ha2=ht2-lean*0.5,lx2=-1.6,ly2=-6.6+(P.headY||0)*2,ex=1.6+lx2*Math.cos(ha2)-ly2*Math.sin(ha2),ey=-21.6+lx2*Math.sin(ha2)+ly2*Math.cos(ha2);res.ear=W(hipX+ex*Math.cos(lean)-ey*Math.sin(lean),hipY+ex*Math.sin(lean)+ey*Math.cos(lean))}
   ctx.restore();return res}
 function a2head(o,P,T0,ph0,SK,SKD,H){/* cabeça no espaço 60, centro do crânio em (1,-7) */
   const hs=o.hs||'short',lk=P.look||[0,0],lx=Math.max(-1,Math.min(1,lk[0]||0)),ly=Math.max(-1,Math.min(1,lk[1]||0));
@@ -10037,6 +10040,9 @@ function a2head(o,P,T0,ph0,SK,SKD,H){/* cabeça no espaço 60, centro do crânio
   else if(hs==='curly'){for(let k=0;k<7;k++){const a=Math.PI*(0.92+k*0.13),r=6.6;ctx.beginPath();ctx.arc(1.2+Math.cos(a)*r,-8+Math.sin(a)*r,2.3,0,7);ctx.stroke();ctx.fill()}ctx.beginPath();ctx.ellipse(0.6,-10.4,6,3.4,0,0,7);ctx.fill()}
   else{ctx.beginPath();ctx.moveTo(-5.8,-5.4);ctx.quadraticCurveTo(-7,-15.6,1.4,-15.6);ctx.quadraticCurveTo(7.6,-15.4,8.4,-10.6);ctx.quadraticCurveTo(5.4,-12.4,3.6,-11.4);ctx.quadraticCurveTo(1.6,-12.8,-0.6,-11.8);ctx.quadraticCurveTo(-2.6,-9.6,-3.2,-5.2);ctx.closePath();ctx.stroke();ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(1.6,-14.2,2.6,0.8,-0.1,0,7);ctx.fill()}
   /* chapéus */if(o.hat==='straw'){ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(1.4,-13.2,10.8,2.6,-0.05,0,7);ctx.fill();ctx.fillStyle='#e8c860';ctx.beginPath();ctx.ellipse(1.4,-13.2,10,2,-0.05,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-4.4,-13.4);ctx.quadraticCurveTo(-4,-19.6,1.4,-19.8);ctx.quadraticCurveTo(6.8,-19.6,7,-13.4);ctx.closePath();ctx.fill();ctx.strokeStyle=A2K;ctx.lineWidth=0.8;ctx.stroke();ctx.fillStyle='#b04a2a';ctx.fillRect(-4.2,-15.2,11,1.4)}
+  if(o.hat==='helmet'){/* capacete de obra: casco arredondado com friso no meio e aba curta na frente */const HC=o.helmc||'#f29a1a',dome=()=>{ctx.beginPath();ctx.moveTo(-6.6,-9.4);ctx.quadraticCurveTo(-7,-17.6,1.2,-17.8);ctx.quadraticCurveTo(8.6,-17.6,8.4,-10.4);ctx.lineTo(11,-10);ctx.quadraticCurveTo(11.2,-9,10,-8.8);ctx.lineTo(-6.6,-8.8);ctx.closePath()};
+    ctx.fillStyle=A2K;ctx.save();ctx.translate(0,0);dome();ctx.lineWidth=1.3;ctx.strokeStyle=A2K;ctx.stroke();ctx.restore();ctx.fillStyle=HC;dome();ctx.fill();ctx.fillStyle=a2c(HC,-0.18);ctx.beginPath();ctx.moveTo(-6.6,-9.4);ctx.quadraticCurveTo(-6.9,-14,-4.4,-16.2);ctx.quadraticCurveTo(-4.6,-12,-3.6,-8.8);ctx.lineTo(-6.6,-8.8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=a2c(HC,-0.3);ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0.6,-17.6);ctx.quadraticCurveTo(1.6,-13.6,1.4,-9.2);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(4.4,-15.2,2.2,0.8,-0.3,0,7);ctx.fill();ctx.strokeStyle=A2K;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(-6.6,-8.8);ctx.lineTo(10,-8.8);ctx.stroke()}
   if(o.hat==='cap'){ctx.fillStyle=A2K;ctx.beginPath();ctx.moveTo(-5.8,-11);ctx.quadraticCurveTo(-5,-17.2,1.6,-17);ctx.quadraticCurveTo(7.4,-16.6,7.6,-11.6);ctx.lineTo(12,-11);ctx.lineTo(7.6,-10);ctx.lineTo(-5.8,-10.2);ctx.closePath();ctx.fill();ctx.fillStyle=o.capc||'#3a6ad8';ctx.beginPath();ctx.moveTo(-5.2,-11);ctx.quadraticCurveTo(-4.4,-16.4,1.6,-16.3);ctx.quadraticCurveTo(6.8,-16,7,-11.4);ctx.lineTo(11.2,-10.9);ctx.lineTo(7,-10.6);ctx.lineTo(-5.2,-10.8);ctx.closePath();ctx.fill()}
   if(o.hat==='chef'){ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(1.6,-19,6.4,5.4,0,0,7);ctx.fill();ctx.fillRect(-4.2,-16,11.4,4.4);ctx.fillStyle='#fafafa';ctx.beginPath();ctx.ellipse(1.6,-19,5.7,4.8,0,0,7);ctx.fill();ctx.fillRect(-3.6,-15.6,10.2,3.6)}
   if(o.acc==='glasses'){ctx.strokeStyle=A2K;ctx.lineWidth=0.6;ctx.beginPath();ctx.arc(4.8,-8.4,2.1,0,7);ctx.moveTo(2.7,-8.6);ctx.lineTo(-1,-7.6);ctx.stroke();ctx.fillStyle='rgba(200,230,255,.25)';ctx.beginPath();ctx.arc(4.8,-8.4,2,0,7);ctx.fill()}
@@ -10944,7 +10950,7 @@ api.front=function(pw){const C=leoCos(),bare=C.bare,SK='#e8b98e',SKD='#c99068',B
  ctx.restore()};
 return api})();
 
-function drawLeo(){if((state==='ending'||state==='endwait')&&p._wF!==frame){/* no zeramento as cenas só mudam p.walk e a posição: daqui sai a velocidade que move as pernas no passo certo */p._wF=frame;const w=p.walk||0,d=w-(p._wP===undefined?w:p._wP),dx=p.x-(p._xP===undefined?p.x:p._xP);p._wP=w;p._xP=p.x;if(d>0.005&&d<2){const ad=Math.abs(dx);p.vx=(ad>0.25&&ad<6?Math.min(2.6,Math.max(1.1,ad*1.25)):1.6)*(p.face||1)}else p.vx=0;p.vy=0}LEO2.tick();if(state==='play'&&W&&W.pl&&W.pl.painting){/* pintura da mão na pedra com o Leonardo novo (de costas, três quartos, sopra o pigmento pelo tubo de osso) */const R=W.pl.painting,R2={x:R.x-cam,y:10*T-21,ang:R.ang!==undefined?R.ang:-0.25,col:R.col||'#b5562e',pt:R.pt||0};drawLeoBackNovo(R2,{x:p.x-cam-2,y:p.y});R._tip=R2._tip?[R2._tip[0]+cam,R2._tip[1],R2._tip[2]]:null;return}if(state==='play'&&p.spr>0.4&&Math.abs(p.vx)>3){/* linhas de velocidade quando ele dispara */const d=Math.sign(p.vx),a=(p.spr-0.4)/0.6;ctx.save();ctx.lineCap='round';for(let k=0;k<4;k++){const y=p.y+6+k*6,l=10+((frame*3+k*7)%10),x=p.x-cam+p.w/2-d*(12+k*3);ctx.globalAlpha=a*0.5;ctx.strokeStyle=k%2?'#ffffff':CORES[(frame>>3)%17][1];ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-d*l,y);ctx.stroke()}ctx.restore()}if(p.vit>0){drawVitruvian();return}if(p.inv>0&&!profHeli&&!(p.hb>frame)&&(frame>>2)%2)return;
+function drawLeo(){if((state==='ending'||state==='endwait')&&p._wF!==frame){/* no zeramento as cenas só mudam p.walk e a posição: daqui sai a velocidade que move as pernas no passo certo */p._wF=frame;const w=p.walk||0,d=w-(p._wP===undefined?w:p._wP),dx=p.x-(p._xP===undefined?p.x:p._xP);p._wP=w;p._xP=p.x;if(d>0.005&&d<2){const ad=Math.abs(dx);p.vx=(ad>0.25&&ad<6?Math.min(2.6,Math.max(1.1,ad*1.25)):1.6)*(p.face||1)}else p.vx=0;p.vy=0}if((state==='ending'||state==='endwait')&&p.ground){/* sombra no chão, como no jogo */const sx=p.x-cam+p.w/2,sy=p.y+p.h,wk=Math.abs(Math.sin((p.walk||0)))*0.12;ctx.fillStyle='rgba(20,12,6,.32)';ctx.beginPath();ctx.ellipse(sx,sy,p.w*0.62*(1-wk),2.9,0,0,7);ctx.fill()}LEO2.tick();if(state==='play'&&W&&W.pl&&W.pl.painting){/* pintura da mão na pedra com o Leonardo novo (de costas, três quartos, sopra o pigmento pelo tubo de osso) */const R=W.pl.painting,R2={x:R.x-cam,y:10*T-21,ang:R.ang!==undefined?R.ang:-0.25,col:R.col||'#b5562e',pt:R.pt||0};drawLeoBackNovo(R2,{x:p.x-cam-2,y:p.y});R._tip=R2._tip?[R2._tip[0]+cam,R2._tip[1],R2._tip[2]]:null;return}if(state==='play'&&p.spr>0.4&&Math.abs(p.vx)>3){/* linhas de velocidade quando ele dispara */const d=Math.sign(p.vx),a=(p.spr-0.4)/0.6;ctx.save();ctx.lineCap='round';for(let k=0;k<4;k++){const y=p.y+6+k*6,l=10+((frame*3+k*7)%10),x=p.x-cam+p.w/2-d*(12+k*3);ctx.globalAlpha=a*0.5;ctx.strokeStyle=k%2?'#ffffff':CORES[(frame>>3)%17][1];ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-d*l,y);ctx.stroke()}ctx.restore()}if(p.vit>0){drawVitruvian();return}if(p.inv>0&&!profHeli&&!(p.hb>frame)&&(frame>>2)%2)return;
   const x=LEO_MAP?p.x-cam:Math.round(p.x-cam),pw=p.pw?p.pw.k:null,air=!p.ground,y=LEO_MAP?p.y:Math.round(p.y);ctx.save();ctx.translate(x+p.w/2,y);if(p.bS!==undefined){/* mergulho no livro: de ponta, de cabeça para baixo; a página “engole” o corpo */if(p.bS<=0.02){ctx.restore();return}if(p.bClip!==undefined){ctx.translate(-(x+p.w/2),-y);ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,p.bClip+1e4);ctx.clip();ctx.translate(x+p.w/2,y)}ctx.translate(0,p.h*0.5);ctx.rotate(p.bR||0);ctx.scale(p.bS*(p.bSX||1),p.bS*(p.bSY||1));ctx.translate(0,-p.h*0.5)}if(p.cosT>0){ctx.translate(0,-cosLift());ctx.translate(0,p.h/2);ctx.scale(cosSpin(),1);ctx.translate(0,-p.h/2)}if(p.djT>0){p.djT--;const t=1-p.djT/32,e=t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,tk=1-0.2*Math.sin(Math.PI*t),ang=e*Math.PI*2*(p.face||1);p.djA=ang;p.djK=tk;p.djF=frame;ctx.translate(0,p.h*0.5);{const tr=Math.sin(Math.PI*t);ctx.save();ctx.lineCap='round';for(let q=0;q<5;q++){ctx.globalAlpha=tr*(0.32-q*0.06);ctx.strokeStyle=CORES[(q*4+ph)%17][1];ctx.lineWidth=3.2-q*0.5;ctx.beginPath();const a0=ang-Math.PI/2-(p.face||1)*(0.25+q*0.22);ctx.arc(0,0,15+q*1.4,Math.min(a0,a0+(p.face||1)*0.9),Math.max(a0,a0+(p.face||1)*0.9));ctx.stroke()}ctx.restore()}ctx.rotate(ang);ctx.scale(tk,tk);ctx.translate(0,-p.h*0.5)}if(p.diveK>0.02&&state==='play'&&!wetAt(p.x+p.w/2,p.y+p.h-4)){/* mergulho de cabeça: o corpo gira para a frente, braços esticados à frente da cabeça */ctx.translate(0,p.h/2);ctx.rotate((p.face||1)*p.diveK*(0.55+2.3*Math.max(0,Math.min(1,((p.vy||0)+2.5)/8))));ctx.translate(0,-p.h/2)}if(p.spinA){ctx.translate(0,p.h/2);ctx.rotate(p.spinA);ctx.translate(0,-p.h/2)}if(p.crouch)ctx.translate(0,-12);if(W&&W.inv&&state!=='ending'&&state!=='endwait'){ctx.translate(0,p.h);ctx.scale(1,-1)}
   const swim=W&&state!=='ending'&&state!=='endwait'&&!p.ground&&!isBoatV(pw)&&wetAt(p.x+p.w/2,p.y+p.h-4);if(swim){ctx.restore();drawSwim(pw);return}if(false){/* nadando deitado, com uma ondulação leve; logo depois do mergulho ainda desce de cabeça */ctx.translate(0,p.h/2+Math.sin(frame*.15)*1.2);ctx.rotate((p.face||1)*(1.32+Math.sin(frame*0.12)*0.06+(p.diveIn||0)/28*0.9));ctx.translate(0,-p.h/2)}
   const A=p.an||(p.an={fd:p.face||1,ph:0,run:0,land:0,wasAir:false,vyP:0,fr:-1,step:0,idle:0,lag:0,lagV:0,hy:0,hyV:0,paint:0});
@@ -11094,7 +11100,7 @@ function updPreLife(){if(!preLifeOn())return;const L=preLifeInit(),px=p.x+p.w/2,
       [392,523,659].forEach((q,i)=>tn(q,.12,'sine',q*1.5,.06,i*0.07));
       if(L.done===1)float(R.x-70,10*T-80,'Mão em negativo! Soprando tinta em volta da mão, os artistas da Pré-História deixavam sua assinatura.','#f6d27a');
       else if(L.done<L.rocks.length)float(R.x-30,10*T-70,'Mão pintada '+L.done+'/'+L.rocks.length,'#f6d27a');
-      else{hearts=Math.min(5,hearts+1);score+=500;float(R.x-80,10*T-80,'Você deixou sua marca nas 5 pedras, como um artista rupestre! +1 vida','#9fe0ff');burst(R.x,10*T-30,30,3);if(!supOK){supOK=true;try{localStorage.setItem('leo-sup','1')}catch(e){}setTimeout(()=>{if(p&&state==='play'){float(p.x-80,p.y-60,'Você ganhou a Super Tinta! Segure TINTA para carregar e solte para lançar (gasta 3 gotas).','#ffe27a');[523,659,784,1047].forEach((q,i)=>tn(q,.14,'triangle',q*1.2,.07,i*0.09))}},2800)}}}
+      else{hearts=Math.min(5,hearts+1);score+=500;float(R.x-80,10*T-80,'Você deixou sua marca nas 5 pedras, como um artista rupestre! +1 vida','#9fe0ff');burst(R.x,10*T-30,30,3);if(!supOK){supOK=true;try{localStorage.setItem('leo-sup','1')}catch(e){}setTimeout(()=>{if(p&&state==='play'){ditBanner('Você ganhou a Super Tinta!','Segure TINTA para carregar e solte para lançar (gasta 3 gotas).','#ffe27a');burst(p.x+p.w/2,p.y+10,24,1);[523,659,784,1047].forEach((q,i)=>tn(q,.14,'triangle',q*1.2,.07,i*0.09))}},1600)}}}
     if(R.t>0&&R.t<60)R.t++});
   (L.signs||[]).forEach(S=>{if(!S.done&&Math.abs(px-S.x)<80){S.done=true;float(S.x-80,10*T-110,S.txt,'#f6d27a');tn(330,.3,'sine',440,.05)}});
   L.spray.forEach(s=>s.t++);L.spray=L.spray.filter(s=>s.t<=s.d+6);
@@ -11613,7 +11619,7 @@ function scFinalOld(t,E,SS,SE){ // 7. a obra final: o ateliê ao pôr do sol, co
     if(u>200){ctx.globalAlpha=Math.min(1,(u-200)/60);if(E.sv===PH.length)endText('Paleta Original recuperada: os '+PH.length+' mistérios desvendados!',VH-14,9,'#9fe0ff');else endText('Mistérios desvendados: '+E.sv+' de '+PH.length,VH-14,9,'#c9c0de');ctx.globalAlpha=1}}
 /* ======== ZERAMENTO · cenas novas: o mundo cinzento, as falas dos artistas, o sentido da arte, a música ======== */
 const KID={skin:'#f0cca8',hair:'#6a3a1a',hs:'curly',robe:'#e85a7a',robe2:'#b83a5a'};
-function greyPerson(x,y,s,ph,umb,v){/* gente cinzenta andando de cabeça baixa: pernas com joelho, braços balançando, casaco e chapéu */v=v===undefined?Math.abs(Math.round(x*7))%4:v;const SH=['#46464c','#3e3e44','#505056','#4a4a52'][v%4],SH2='#2e2e34',SKN='#7a7a80';ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineCap='round';ctx.lineJoin='round';
+function greyPerson(x,y,s,ph,umb,v){/* gente cinzenta andando de cabeça baixa: pernas com joelho, braços balançando, casaco e chapéu */v=v===undefined?Math.abs(Math.round(x*7))%4:v;const SH=['#46464c','#3e3e44','#505056','#4a4a52'][v%4],SH2='#2e2e34',SKN='#7a7a80';ctx.save();ctx.translate(x,y);ctx.scale(s,s);/* sombra no chão */ctx.fillStyle='rgba(10,10,14,.3)';ctx.beginPath();ctx.ellipse(0.8,0.5,6.4-Math.abs(Math.sin(ph))*0.8,1.5,0,0,7);ctx.fill();ctx.lineCap='round';ctx.lineJoin='round';
   const sw=Math.sin(ph),bob=-Math.abs(Math.cos(ph))*0.9,hipY=-13+bob;
   const leg=(a,fw,col)=>{/* coxa e canela: o joelho dobra quando a perna passa para a frente */const kn=Math.max(0,fw)*0.75;ctx.save();ctx.translate(0,hipY);ctx.rotate(-a*0.5);ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,6.6);ctx.stroke();ctx.translate(0,6.6);ctx.rotate(kn);ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,6.4);ctx.stroke();ctx.translate(0,6.4);ctx.rotate(a*0.5-kn);ctx.fillStyle='#222228';ctx.beginPath();ctx.ellipse(1.4,0.2,2.4,1.1,0,0,7);ctx.fill();ctx.restore()};
   const cp=Math.cos(ph);
@@ -11658,7 +11664,7 @@ function scPrologo(t,E,SS,SE){const u=t-SS,G=10*T;if(u>=40&&u<40+PH.length*6&&(u
   const arr=Math.min(1,u/340),lx=-30+(VW*0.42+30)*(1-Math.pow(1-arr,2)),walkL=u<340;
   for(let k=0;k<3;k++){const sp=0.95+k*0.1,px=((k*VW*0.37+u*sp)%(VW+80))-40;greyPerson(px,G+10+k*3,1.25,u*sp*0.18+k*2.1,k===1,k+1)}
   const oP={x:p.x,y:p.y,ground:p.ground,walk:p.walk,face:p.face,inv:p.inv,vit:p.vit};p.x=cam+lx;p.y=G-32;p.ground=true;p.inv=0;p.vit=0;p.walk=walkL?(u*0.16):0;p.face=u>360&&u<520&&((u/60)|0)%2?-1:1;ctx.save();ctx.translate(lx+8,G-2);ctx.scale(1.5,1.5);ctx.translate(-(lx+8),-(G-2));drawLeo();ctx.restore();Object.assign(p,oP);
-  /* uma poça d'água no chão, onde a primeira gota de cor vai cair */const px0=lx+40,py0=G+4;ell(px0,py0,26,5,'#4e4e56');ell(px0-6,py0-1,12,2,'#62626a');
+  /* uma poça d'água no chão, onde a primeira gota de cor vai cair */const px0=lx+40,py0=G+4;{/* a poça escura só se espalha quando a gota cai e a planta nasce */const pq=Math.max(0,Math.min(1,(u-724)/50)),pe=1-Math.pow(1-pq,3);if(pe>0){ell(px0,py0,26*pe,5*pe,'#4e4e56');ell(px0-6*pe,py0-1,12*pe,2*pe,'#62626a')}}
   ctx.globalCompositeOperation='saturation';rect(0,0,VW,VH,'#808080');ctx.globalCompositeOperation='source-over';
   /* a gota de cor: a única coisa colorida do mundo */const dropT=690,du=u-dropT,bx=lx+23,by=G-38;
   if(u>560){const gl=Math.min(1,(u-560)/80);ctx.globalAlpha=gl;const pulse=0.6+0.4*Math.sin(u*0.15);ctx.globalAlpha=gl*pulse*0.6;circ(bx,by,6,'#ffe7a0');ctx.globalAlpha=gl;circ(bx,by,2.2,CORES[(u>>4)%17][1]);ctx.globalAlpha=1}
@@ -11829,24 +11835,7 @@ function vigViolino(u){vigBG('VB2',vbNoite);const sx=VW/512,sy=VH/288;ctx.save()
   {const spr=[0,1,2,3,4,5].map(k=>((u*0.04+k*0.9)%5));spr.forEach((q,k)=>{ctx.globalAlpha=Math.max(0,1-q/5)*.6;circ(90+Math.sin(k)*8,G-50-q*4,1.4,'#a8d0f0')});ctx.globalAlpha=1}
   /* o violinista: o violino fica entre o queixo e o ombro; a mão da frente segura o braço do violino e os dedos apertam as cordas; o arco, preso na outra mão, corre de verdade sobre as cordas perto do cavalete, de ponta a ponta; o corpo balança com a frase e os olhos fecham nas notas longas */
   const vx=256,o={skin:'#e8c8a0',hair:'#e8e8e8',hs:'curly',beard:'#e8e8e8',robe:'#3a5a8a',robe2:'#2a3a5a',pants:'#2a2a38'};{const lg=ctx.createRadialGradient(vx,G-40,4,vx,G-20,90);lg.addColorStop(0,'rgba(255,230,160,.4)');lg.addColorStop(1,'rgba(255,230,160,0)');ctx.fillStyle=lg;ctx.fillRect(vx-100,G-140,200,160)}
-  const SV=2.5,face=-1,bp=u/40,bq=(1-Math.cos(bp*Math.PI))/2,phr=Math.sin(u*0.026),fing=Math.floor(u/9)%4,lean=0.05+phr*0.04,hip=phr*0.5;
-  /* geometria no espaço do violinista (30): o violino acompanha o tronco que balança */const cl=Math.cos(lean),sl2=Math.sin(lean),hipP=[10+hip,16.5],rot=(p)=>[hipP[0]+(p[0]-hipP[0])*cl-(p[1]-hipP[1])*sl2,hipP[1]+(p[0]-hipP[0])*sl2+(p[1]-hipP[1])*cl];
-  const VA=0.2+lean,C=rot([12.6,7.6]),uV=[Math.cos(VA),Math.sin(VA)],scroll=[C[0]+uV[0]*8.6,C[1]+uV[1]*8.6],bridge=[C[0]+uV[0]*0.4,C[1]+uV[1]*0.4];
-  const BA=VA+Math.PI/2+0.35,bD=[Math.cos(BA),Math.sin(BA)],sBow=-5.4+bq*10.8,frog=[bridge[0]-bD[0]*(sBow+6.4),bridge[1]-bD[1]*(sBow+6.4)];
-  ctx.save();ctx.translate(vx,G);ctx.scale(SV,SV);
-  const R=actor2(o,-10,-30,face,{t:u,lean,head:0.28+phr*0.05,hip,crouch:Math.max(0,Math.sin(u*0.052))*0.05,eyes:Math.abs(phr)>0.6?'closed':'open',look:[1,0.7],mouth:'line',brow:0.4,
-    fh:[scroll[0]-uV[0]*1.6,scroll[1]-uV[1]*1.6+1.1],bOver:true,bh:frog,wristB:0.2,ff:[1.4,0],bf:[-1.6,0]});
-  const F=p=>[face*(p[0]-10),p[1]-30];
-  /* violino */{const c0=F(C);ctx.save();ctx.translate(c0[0],c0[1]);ctx.scale(face,1);ctx.rotate(VA);const K='#2a1a10';
-    ctx.fillStyle=K;ctx.beginPath();ctx.ellipse(-1.2,0,3,2,0,0,7);ctx.ellipse(2.6,0,2.6,1.75,0,0,7);ctx.fill();ctx.fillRect(4.4,-0.75,5,1.5);ctx.beginPath();ctx.arc(9.6,0,1.2,0,7);ctx.fill();
-    ctx.fillStyle='#b8622c';ctx.beginPath();ctx.ellipse(-1.2,0,2.6,1.6,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(2.6,0,2.2,1.35,0,0,7);ctx.fill();ctx.fillStyle='#d88a4a';ctx.beginPath();ctx.ellipse(-1.6,-0.6,1.2,0.5,0,0,7);ctx.fill();
-    ctx.fillStyle='#7a3a1a';ctx.fillRect(0.4,-0.6,0.5,0.4);ctx.fillRect(0.4,0.2,0.5,0.4);ctx.fillStyle='#3a2010';ctx.fillRect(4.4,-0.5,5,1);ctx.beginPath();ctx.arc(9.6,0,0.85,0,7);ctx.fill();ctx.fillStyle='#e8d8b0';ctx.fillRect(0.2,-0.75,0.3,1.5);
-    ctx.strokeStyle='#f0e8d0';ctx.lineWidth=0.12;for(const yy of [-0.36,-0.12,0.12,0.36]){ctx.beginPath();ctx.moveTo(-3.2,yy);ctx.lineTo(9,yy*0.7);ctx.stroke()}
-    /* dedos da mão do braço do violino apertando as cordas */for(let f=0;f<3;f++){const dn=f===fing?0.25:-0.15;ctx.fillStyle=K;ctx.beginPath();ctx.arc(7.6-f*1.05,-0.95+dn,0.55,0,7);ctx.fill();ctx.fillStyle=o.skin;ctx.beginPath();ctx.arc(7.6-f*1.05,-0.95+dn,0.4,0,7);ctx.fill()}ctx.restore()}
-  /* arco: sai da mão de verdade e passa exatamente pelo cavalete */{const h=R.b.hand,b0=F(bridge),dx=b0[0]-h[0],dy=b0[1]-h[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,e0=[h[0]-ux*1.2,h[1]-uy*1.2],e1=[h[0]+ux*13.6,h[1]+uy*13.6];
-    ctx.lineCap='round';ctx.strokeStyle='#2a1a10';ctx.lineWidth=0.9;ctx.beginPath();ctx.moveTo(e0[0],e0[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();ctx.strokeStyle='#6a3a14';ctx.lineWidth=0.45;ctx.stroke();ctx.strokeStyle='#f4ecd4';ctx.lineWidth=0.3;ctx.beginPath();ctx.moveTo(e0[0]+uy*0.5,e0[1]-ux*0.5);ctx.lineTo(e1[0]+uy*0.5,e1[1]-ux*0.5);ctx.stroke();
-    ctx.save();ctx.translate(h[0],h[1]);ctx.rotate(Math.atan2(uy,ux));for(const [lw,col] of [[0.65,'#2a1a10'],[0.38,o.skin]])for(let f=0;f<3;f++){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-0.25+f*0.31,-0.52);ctx.lineTo(-0.17+f*0.31,0.45);ctx.stroke()}ctx.restore()}
-  ctx.restore();
+  ctx.save();ctx.translate(vx,G);ctx.scale(1.25,1.25);vlnFront(u,o);ctx.restore();
   /* quem passava cinzento para, se vira e ganha cor: cada um reage de um jeito (balança, põe a mão no peito, abraça, fecha os olhos) */
   const L=[[110,{skin:'#c89068',hair:'#1a1008',hs:'bun',robe:'#e85a7a',robe2:'#b83a5a'},'peito'],[150,{skin:'#8a5a3a',hair:'#1a1008',hs:'short',robe:'#3aa86a',robe2:'#2a7a4a',pants:'#3a3a4a'},'balanca'],[350,{skin:'#f0cca8',hair:'#c8802a',hs:'long',robe:'#f2c230',robe2:'#d89a1a'},'olhos'],[392,{skin:'#e8c0a0',hair:'#5a3a1a',hs:'short',robe:'#8a4ac8',robe2:'#6a2aa8',pants:'#3a3446'},'abraco'],[430,{skin:'#a8704a',hair:'#2a1a0a',hs:'curly',robe:'#e86a2a',robe2:'#b84a1a',pants:'#4a3a2a'},'balanca']];
   L.forEach(([lx,lo,re],k)=>{const side=lx<vx?-1:1,arr=40+k*30,wkT=Math.max(0,Math.min(1,(u-arr+90)/90)),walkIn=u<arr,px=walkIn?lx+side*(1-easeA(wkT))*130:lx,c=Math.max(0,Math.min(1,(u-arr-10)/50)),f=lx<vx?1:-1;
@@ -11857,6 +11846,76 @@ function vigViolino(u){vigBG('VB2',vbNoite);const sx=VW/512,sy=VH/288;ctx.save()
       if(re==='abraco')Object.assign(P,{fh:[8.6,11.6],bh:[12.4,11.8],bOver:true,eyes:'happy',fopen:true,bopen:true});
       ctx.save();ctx.globalAlpha=c;ctx.translate(lx,G);ctx.scale(2,2);actor2(lo,-10,-30,f,P);ctx.restore()}});
   for(let k=0;k<12;k++){const q=((u*0.5+k*26)%240)/240,nx=vx+20+q*220*(k%2?1:-0.9),ny=G-80-q*120+Math.sin(q*9+k)*12;ctx.globalAlpha=Math.sin(q*Math.PI);ctx.fillStyle=CORES[k%17][1];ctx.font='900 '+(13+k%3*3)+'px serif';ctx.textAlign='center';ctx.fillText(k%2?'♪':'♫',nx,ny);ctx.globalAlpha=1}
+  ctx.restore()}
+
+/* violinista de frente, como na foto: o violino apoiado no ombro esquerdo, preso pelo queixo, apontando para o lado; o braço esquerdo esticado segura o braço do violino
+   e os dedos apertam as cordas com vibrato; a mão direita, na frente do peito, puxa o arco em diagonal sobre as cordas, perto do cavalete, indo e voltando ao longo do próprio arco;
+   cabeça inclinada sobre o violino, olhos fechados; o corpo balança com a frase e os joelhos acompanham (espaço 60, pés em y=0) */
+function vlnFront(u,o){const SK=o.skin,SKD=a2c(SK,-0.22),H=o.hair,R=o.robe,R2=o.robe2,PANT=o.pants,PANTD=a2c(PANT,-0.2);
+  const phr=Math.sin(u*0.026),brth=Math.sin(u*0.05),cr=0.7+0.7*Math.sin(u*0.052),hipX=phr*1.3,hipY=-27+cr,lean=-phr*0.035;
+  /* arco: vai e volta com freio suave nas viradas; cada frase muda um pouco o tamanho da arcada e a corda (ângulo) */
+  const A=4.6+0.9*Math.sin(u*0.011),bs=10-A*Math.cos(u*0.072),bv=Math.sin(u*0.072),BA=-0.92+0.07*Math.sin(u*0.019),bd=[Math.cos(BA),Math.sin(BA)];
+  ctx.lineJoin='round';ctx.lineCap='round';
+  /* sombra no chão */ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(hipX*0.3,0.4,14,2.4,0,0,7);ctx.fill();
+  /* pernas: pés plantados, joelhos que dobram de leve */
+  const leg=(sx,fx,far)=>{const hx=hipX+sx,hy=hipY,ax=fx,ay=-3,mx=(hx+ax)/2,my=(hy+ay)/2,kn=[mx+(sx>0?1:-1)*0.4+(hipX*0.25),my],col=far?PANTD:PANT;
+    a2seg(hx,hy,kn[0],kn[1],6.6,col);a2seg(kn[0],kn[1],ax,ay,5.4,col);ctx.fillStyle=a2c(col,0.16);ctx.beginPath();ctx.ellipse((hx+kn[0])/2+1,(hy+kn[1])/2,0.9,3.4,0,0,7);ctx.fill();
+    /* sapato de frente, ponta virada para fora */ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(ax+(sx>0?0.8:-0.8),-1.4,4.4,2.4,0,0,7);ctx.fill();ctx.fillStyle=far?a2c('#2a1c12',-0.1):'#2a1c12';ctx.beginPath();ctx.ellipse(ax+(sx>0?0.8:-0.8),-1.5,3.7,1.8,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.2)';ctx.beginPath();ctx.ellipse(ax+(sx>0?1.4:-0.2),-2.4,1.6,0.5,0,0,7);ctx.fill()};
+  leg(-3.2,-5.2,true);leg(3.2,5,false);
+  ctx.save();ctx.translate(hipX,hipY);ctx.rotate(lean);
+  /* tronco de frente */const ss=brth*0.015;
+  const tor=()=>{ctx.beginPath();ctx.moveTo(-6.2,1.6);ctx.quadraticCurveTo(-6.4,-6,-6.6,-10);ctx.quadraticCurveTo(-8.4,-15.4,-7.6,-18.2);ctx.quadraticCurveTo(0,-20.2,7.6,-18.2);ctx.quadraticCurveTo(8.4,-15.4,6.6,-10);ctx.quadraticCurveTo(6.4,-6,6.2,1.6);ctx.closePath()};
+  ctx.save();ctx.scale(1+ss*0.4,1+ss);ctx.lineWidth=1.3;ctx.strokeStyle=A2K;tor();ctx.stroke();ctx.fillStyle=R;tor();ctx.fill();
+  ctx.fillStyle=R2;ctx.beginPath();ctx.moveTo(-6.2,1.6);ctx.quadraticCurveTo(-6.4,-6,-6.6,-10);ctx.quadraticCurveTo(-8.4,-15.4,-7.6,-18.2);ctx.lineTo(-5.6,-18.6);ctx.quadraticCurveTo(-5.6,-12,-4,-6);ctx.lineTo(-3.8,1.6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.15)';ctx.beginPath();ctx.ellipse(3.8,-12.4,1.6,4,0.1,0,7);ctx.fill();
+  /* gola, fileira de botões e cinto */ctx.fillStyle='#f4f0e6';ctx.beginPath();ctx.moveTo(-3,-19.4);ctx.lineTo(3,-19.4);ctx.lineTo(0,-15.6);ctx.closePath();ctx.fill();ctx.strokeStyle=A2K;ctx.lineWidth=0.6;ctx.stroke();
+  ctx.strokeStyle=R2;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(0,-15.6);ctx.lineTo(0,-1.4);ctx.stroke();ctx.fillStyle='#c8a040';for(const yy of [-12.6,-8.6,-4.6]){ctx.beginPath();ctx.arc(0.9,yy,0.55,0,7);ctx.fill()}
+  ctx.fillStyle=a2c(R,-0.45);ctx.fillRect(-6.5,-1.2,13,2.4);ctx.fillStyle='#c8a040';ctx.fillRect(-0.9,-1.3,1.8,2.6);ctx.restore();
+  /* ombros: o direito sobe um pouco quando a mão chega perto do violino */const SY=-18.2,shR=[-6.8,SY+0.4+(bs-10)*0.06],shL=[6.8,SY-0.4];
+  /* pescoço */ctx.fillStyle=A2K;ctx.fillRect(-2.5,-23.2,5,4.6);ctx.fillStyle=SKD;ctx.fillRect(-1.9,-23,3.8,4.2);
+  /* violino: preso entre o queixo e o ombro esquerdo, aponta para o lado */const VA=-0.05+phr*0.02,VO=[7.4,-20],cv=Math.cos(VA),sv=Math.sin(VA),V=(x,y)=>[VO[0]+x*cv-y*sv,VO[1]+x*sv+y*cv];
+  /* braço esquerdo: segura o braço do violino perto da voluta, com vibrato */const vib=0,hL=V(13.8,4.4),eL=[hL[0]+1.4,hL[1]+6.6];/* de frente o braço vem na direção de quem olha: o cotovelo fica embaixo, perto do corpo, e o antebraço sobe quase reto até a mão, como na foto */
+  a2seg(shL[0],shL[1],eL[0],eL[1],5.6,R);a2seg(eL[0],eL[1],hL[0],hL[1],4.6,R);
+  const uL=(()=>{const dx=hL[0]-eL[0],dy=hL[1]-eL[1],d=Math.hypot(dx,dy)||1;return [dx/d,dy/d]})(),kc=[hL[0]+uL[0]*2.4,hL[1]+uL[1]*2.4],KN=(f)=>{const b=V(14.3-f*1.0,0.95);return [b[0]+(kc[0]-V(13.0,0.95)[0])*0.25,b[1]]};
+  {ctx.save();ctx.translate(VO[0],VO[1]);ctx.rotate(VA);const K=A2K;
+    const body=()=>{ctx.beginPath();ctx.ellipse(-2,0,4.8,3.1,0,0,7);ctx.ellipse(4.2,0,4,2.6,0,0,7)};ctx.fillStyle=K;ctx.beginPath();ctx.ellipse(-2,0,5.5,3.8,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(4.2,0,4.7,3.3,0,0,7);ctx.fill();ctx.fillRect(7.6,-1.2,8.4,2.4);ctx.beginPath();ctx.arc(16.6,0,1.9,0,7);ctx.fill();
+    ctx.fillStyle='#b8622c';body();ctx.fill();ctx.fillStyle='#8a3e1a';ctx.beginPath();ctx.ellipse(-2,1.2,4.6,1.6,0,0,Math.PI);ctx.fill();ctx.fillStyle='#e0965a';ctx.beginPath();ctx.ellipse(-2.8,-1.3,2.4,0.8,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(3.6,-1.1,1.8,0.6,0,0,7);ctx.fill();
+    /* efes, espelho, cavalete, cordas e voluta */ctx.fillStyle='#4a2010';ctx.fillRect(0.2,-1.6,0.5,1);ctx.fillRect(0.2,0.6,0.5,1);ctx.fillStyle='#2a1810';ctx.fillRect(2.8,-0.75,13,1.5);ctx.beginPath();ctx.arc(16.6,0,1.3,0,7);ctx.fill();ctx.fillStyle='#6a3a1a';ctx.beginPath();ctx.arc(16.6,0,0.6,0,7);ctx.fill();
+    ctx.fillStyle='#4a2410';ctx.beginPath();ctx.ellipse(-5.4,-0.6,1.3,1.6,0,0,7);ctx.fill();ctx.fillStyle='#e8d8b0';ctx.fillRect(0.9,-1.2,0.5,2.4);
+    ctx.strokeStyle='#f0e8d0';ctx.lineWidth=0.16;for(const yy of [-0.6,-0.2,0.2,0.6]){ctx.beginPath();ctx.moveTo(-5.6,yy);ctx.lineTo(15.4,yy*0.6);ctx.stroke()}
+    /* vibração das cordas onde o arco passa */ctx.strokeStyle='rgba(255,250,220,.5)';ctx.lineWidth=0.5;const tw=Math.abs(bv)*0.25;ctx.beginPath();ctx.moveTo(1.6,-0.6-tw);ctx.lineTo(9,-0.4);ctx.moveTo(1.6,0.6+tw);ctx.lineTo(9,0.4);ctx.stroke();
+    ctx.restore()}
+  /* mão esquerda parada, como na foto do rapaz de terno: o punho sai direto do fim do antebraço (punho da manga, pulso e palma num só contorno), a palma fica embaixo do braço do violino, perto da voluta, e os quatro dedos ficam lado a lado, sobem pela frente e dobram por cima das cordas */{const pc=kc,pa=Math.atan2(uL[1],uL[0]);
+    a2seg(hL[0]-uL[0]*0.6,hL[1]-uL[1]*0.6,pc[0],pc[1],3.3,SK);ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(pc[0],pc[1],2.9,2.45,pa,0,7);ctx.fill();ctx.fillStyle=SK;ctx.beginPath();ctx.ellipse(pc[0],pc[1],2.3,1.85,pa,0,7);ctx.fill();ctx.strokeStyle=SK;ctx.lineWidth=3.3;ctx.beginPath();ctx.moveTo(hL[0]-uL[0]*0.2,hL[1]-uL[1]*0.2);ctx.lineTo(pc[0],pc[1]);ctx.stroke();
+    /* punho da manga por cima da emenda */{const nx=-uL[1],ny=uL[0],cx=hL[0]-uL[0]*0.9,cy=hL[1]-uL[1]*0.9;ctx.strokeStyle=A2K;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(cx+nx*2.6,cy+ny*2.6);ctx.lineTo(cx-nx*2.6,cy-ny*2.6);ctx.stroke();ctx.strokeStyle=a2c(R,-0.15);ctx.lineWidth=1.4;ctx.stroke()}
+    ctx.fillStyle=SKD;ctx.beginPath();ctx.ellipse(pc[0]+uL[1]*0.9,pc[1]-uL[0]*0.9,1.6,0.6,pa,0,7);ctx.fill();
+    for(const [lw,col] of [[1.9,A2K],[1.2,SK]]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';for(let f=0;f<4;f++){const k0=KN(f),tp=V(14.0-f*1.05,-0.7),c0=V(14.9-f*1.05,-0.9);ctx.beginPath();ctx.moveTo(k0[0],k0[1]);ctx.quadraticCurveTo(c0[0],c0[1],tp[0],tp[1]);ctx.stroke()}}ctx.strokeStyle=a2c(SK,-0.32);ctx.lineWidth=0.35;for(let f=0;f<3;f++){const k0=KN(f+0.5),tp=V(14.0-(f+0.5)*1.05,-0.7),c0=V(14.9-(f+0.5)*1.05,-0.9);ctx.beginPath();ctx.moveTo(k0[0],k0[1]);ctx.quadraticCurveTo(c0[0],c0[1],tp[0],tp[1]);ctx.stroke()}
+    for(const [lw,col] of [[1.95,A2K],[1.2,SK]]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';for(let f=0;f<3;f++){const k0=KN(f),dn=0,tp=V(12.6+vib-f*1.2,-0.5+dn),c0=[k0[0]-0.9,k0[1]-1.7];ctx.beginPath();ctx.moveTo(k0[0],k0[1]);ctx.quadraticCurveTo(c0[0],c0[1],tp[0],tp[1]);ctx.stroke()}}
+    }
+  /* cabeça de frente, inclinada sobre o violino, olhos fechados, sobrancelhas que sobem nas notas longas */
+  {const ht=0.3+phr*0.07+bv*0.015,bw=0.5+Math.max(0,phr)*0.6;ctx.save();ctx.translate(0,-22.4);ctx.rotate(ht);
+    const sk=()=>{ctx.beginPath();ctx.ellipse(0,-7.4,6.2,7.4,0,0,7)};ctx.lineWidth=1.3;ctx.strokeStyle=A2K;sk();ctx.stroke();
+    for(const s of [-1,1]){ctx.fillStyle=SK;ctx.beginPath();ctx.ellipse(s*6.3,-7,1.4,2.1,0,0,7);ctx.fill();ctx.strokeStyle=A2K;ctx.lineWidth=0.6;ctx.stroke()}
+    ctx.fillStyle=SK;sk();ctx.fill();ctx.fillStyle=SKD;ctx.beginPath();ctx.ellipse(-3.6,-6,2.4,6,0,0,7);ctx.fill();ctx.fillStyle=SK;ctx.beginPath();ctx.ellipse(-1.6,-7,4.2,6.6,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(230,110,110,.22)';for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*3.6,-4.6,1.5,0.9,0,0,7);ctx.fill()}
+    ctx.strokeStyle=A2K;ctx.lineWidth=0.8;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(s*2.4-1.4,-8.2);ctx.quadraticCurveTo(s*2.4,-7.2,s*2.4+1.4,-8.2);ctx.stroke()}
+    ctx.strokeStyle=a2c(H,-0.25);ctx.lineWidth=0.9;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(s*2.4-1.6,-10.2-bw*(s<0?0.3:0.5));ctx.quadraticCurveTo(s*2.4,-11.2-bw*0.4,s*2.4+1.6,-10.4-bw*(s<0?0.5:0.3));ctx.stroke()}
+    ctx.strokeStyle=SKD;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(0.2,-7.6);ctx.lineTo(0.8,-4.6);ctx.lineTo(-0.4,-4.3);ctx.stroke();
+    /* barba e bigode */ctx.fillStyle=A2K;ctx.beginPath();ctx.moveTo(-5.4,-5.4);ctx.quadraticCurveTo(-5,1.4,0,1.8);ctx.quadraticCurveTo(5,1.4,5.4,-5.4);ctx.quadraticCurveTo(3,-2.6,0,-3);ctx.quadraticCurveTo(-3,-2.6,-5.4,-5.4);ctx.closePath();ctx.fill();
+    ctx.fillStyle=o.beard;ctx.beginPath();ctx.moveTo(-4.8,-4.8);ctx.quadraticCurveTo(-4.4,0.9,0,1.2);ctx.quadraticCurveTo(4.4,0.9,4.8,-4.8);ctx.quadraticCurveTo(2.8,-2.2,0,-2.4);ctx.quadraticCurveTo(-2.8,-2.2,-4.8,-4.8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=o.beard;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-2.4,-3.4);ctx.quadraticCurveTo(0,-4.3,2.4,-3.4);ctx.stroke();ctx.strokeStyle='#5a2018';ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(-1,-2.4);ctx.lineTo(1,-2.4);ctx.stroke();
+    /* cabelo cacheado */ctx.fillStyle=H;ctx.strokeStyle=A2K;ctx.lineWidth=1;for(let k=0;k<8;k++){const a=Math.PI*(1.1+k*0.114),r=6.2;ctx.beginPath();ctx.arc(Math.cos(a)*r,-8.4+Math.sin(a)*r*1.05,2.3,0,7);ctx.stroke();ctx.fill()}ctx.beginPath();ctx.ellipse(0,-12.4,5.8,2.8,0,0,7);ctx.fill();
+    ctx.restore()}
+  /* braço direito na frente do peito: a mão desliza ao longo do arco; cotovelo para fora, na altura do peito */
+  const CT=V(2.2,0),hR=[CT[0]-bd[0]*bs,CT[1]-bd[1]*bs],eR=a2ik(shR[0],shR[1],hR[0],hR[1],10.8,10.2,1);
+  a2seg(shR[0],shR[1],eR[0],eR[1],5.6,R);a2seg(eR[0],eR[1],hR[0],hR[1],4.8,R);ctx.fillStyle=a2c(R,-0.15);const wd=Math.atan2(hR[1]-eR[1],hR[0]-eR[0]);ctx.beginPath();ctx.arc(hR[0]-Math.cos(wd)*1.6,hR[1]-Math.sin(wd)*1.6,2.4,0,7);ctx.fill();
+  /* arco: vara, crina e talão; passa exatamente pelo ponto de contato perto do cavalete */{const e0=[hR[0]-bd[0]*2,hR[1]-bd[1]*2],e1=[hR[0]+bd[0]*24,hR[1]+bd[1]*24],nx=-bd[1],ny=bd[0];
+    ctx.strokeStyle='#2a1a10';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(e0[0],e0[1]);ctx.lineTo(e1[0],e1[1]);ctx.stroke();ctx.strokeStyle='#7a4218';ctx.lineWidth=0.8;ctx.stroke();
+    ctx.strokeStyle='#f4ecd4';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(e0[0]+nx*0.9,e0[1]+ny*0.9);ctx.lineTo(e1[0]+nx*0.6,e1[1]+ny*0.6);ctx.stroke();ctx.fillStyle='#1a1008';ctx.beginPath();ctx.arc(e0[0]+nx*0.5,e0[1]+ny*0.5,0.9,0,7);ctx.fill()}
+  /* mão do arco, como na foto: a palma fica do lado do cotovelo, em cima da vara, e os dedos curvados abraçam a vara e descem do outro lado */{const nb=[-bd[1],bd[0]],sd=((eR[0]-hR[0])*nb[0]+(eR[1]-hR[1])*nb[1])>0?1:-1,nP=[nb[0]*sd,nb[1]*sd],pc=[hR[0]+nP[0]*1.4-bd[0]*0.2,hR[1]+nP[1]*1.4-bd[1]*0.2],pa=Math.atan2(hR[1]-eR[1],hR[0]-eR[0]);
+    ctx.fillStyle=A2K;ctx.beginPath();ctx.ellipse(pc[0],pc[1],2.85,2.3,pa,0,7);ctx.fill();ctx.fillStyle=SK;ctx.beginPath();ctx.ellipse(pc[0],pc[1],2.2,1.65,pa,0,7);ctx.fill();
+    for(const [lw,col] of [[1.85,A2K],[1.15,SK]]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.lineCap='round';for(let f=0;f<3;f++){const sp=(f-1)*1.05+0.5,k0=[hR[0]+nP[0]*0.7+bd[0]*sp,hR[1]+nP[1]*0.7+bd[1]*sp],c0=[hR[0]-nP[0]*0.9+bd[0]*(sp+0.5),hR[1]-nP[1]*0.9+bd[1]*(sp+0.5)],tp=[hR[0]-nP[0]*1.5+bd[0]*(sp-0.4),hR[1]-nP[1]*1.5+bd[1]*(sp-0.4)];ctx.beginPath();ctx.moveTo(k0[0],k0[1]);ctx.quadraticCurveTo(c0[0],c0[1],tp[0],tp[1]);ctx.stroke()}}}
+  /* (dedos desenhados acima, na direção do antebraço) */
   ctx.restore()}
 function vbFesta(w,h){const R=impRand(83),G=240,g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f08a5a');g.addColorStop(.5,'#f8c080');g.addColorStop(1,'#f8e0b0');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);dabs(R,700,0,0,w,160,['#f4a070','#f8c890','#f0b0a0','#e89890'],9,3,-.1,.4);
   ctx.fillStyle='#8a6a8a';ctx.beginPath();ctx.moveTo(0,150);for(let x=0;x<=w;x+=40)ctx.lineTo(x,120+Math.sin(x*0.02)*16);ctx.lineTo(w,170);ctx.lineTo(0,170);ctx.fill();
@@ -11912,12 +11971,19 @@ function vbMuseu(w,h){const R=impRand(84),G=240;rect(0,0,w,h,'#ece4d4');dabs(R,6
 function vigMuseu(u){vigBG('VB4',vbMuseu);const sx=VW/512,sy=VH/288;ctx.save();ctx.scale(sx,sy);const G=240;
   [[20,40,100,76,5],[186,30,140,104,11],[392,40,100,76,1]].forEach(([x,y,w,h,e])=>{const lg=ctx.createRadialGradient(x+w/2,y-10,4,x+w/2,y+h/2,w);lg.addColorStop(0,'rgba(255,240,200,.5)');lg.addColorStop(1,'rgba(255,240,200,0)');ctx.fillStyle=lg;ctx.fillRect(x-40,0,w+80,G);eraFrame(e,x,y,w,h,1);rect(x+w/2-16,y+h+12,32,7,'#d8b048')});
   /* o visitante entra andando, diminui o passo diante do quadro grande, para, ergue os olhos, leva a mão ao peito e se emociona; uma lágrima escorre */
-  const gx0=470,gx1=256,ar=150,q=Math.min(1,u/ar),e=q<1?q*q*(3-2*q):1,gx=gx0+(gx1-gx0)*e,spd=q<1?Math.max(0.15,1-Math.pow(q,3)):0,wph=(gx0-gx)*0.11,still=Math.max(0,Math.min(1,(u-ar)/40)),touch=Math.max(0,Math.min(1,(u-ar-60)/40)),tear=u>ar+120?((u-ar-120)%110)/110:0;
+  /* o visitante entra num passo firme (pés plantados no chão, passo do tamanho do deslocamento), desacelera aos poucos e para diante do quadro grande */
+  const gx0=448,gx1=256,ar=200,MW=(uu)=>{/* posição, velocidade e fase do passo integradas quadro a quadro */const Q1=0.55,v0=(gx0-gx1)/(ar*(Q1+(1-Q1)/2)),S=22;let x=gx0,ph=0;const n=Math.min(ar,Math.max(0,uu));for(let i=0;i<n;i++){const q=i/ar,v=q<Q1?v0:v0*Math.max(0,1-(q-Q1)/(1-Q1)),sp=Math.sqrt(v/v0);x-=v;if(sp>0.02)ph+=Math.PI*v/(1.3*S*sp)}const q=n/ar,v=q<Q1?v0:v0*Math.max(0,1-(q-Q1)/(1-Q1));return [x,ph,Math.sqrt(Math.max(0,v)/v0)]};
+  const mw=MW(u),gx=mw[0],wph=mw[1],spd=mw[2],q=Math.min(1,u/ar),still=Math.max(0,Math.min(1,(u-ar+20)/50)),touch=Math.max(0,Math.min(1,(u-ar-30)/45)),tear=u>ar+90?((u-ar-90)%110)/110:0;
   /* o senhor: olha o quadro com a mão no queixo, depois acena com a cabeça e aponta para o visitante comovido */
-  {const nod=u>ar+80&&u<ar+170?Math.sin((u-ar-80)*0.2)*0.07:0,point=u>ar+170;{ctx.save();ctx.translate(90,G);ctx.scale(2,2);actor2({skin:'#e8c0a0',hair:'#e8e8e8',hs:'bald',beard:'#e8e8e8',robe:'#5a5a6a',robe2:'#3a3a4a',acc:'glasses'},-10,-30,1,{t:u,fh:point?[20.4,9]:[14.2,6.6],fopen:point,bh:[9.4,15.6],head:-0.08+nod,look:point?[1,0.2]:[0.6,-0.7],mouth:point?'smile':'line',lean:-0.03});ctx.restore()}}
+  {const nod=u>ar+50&&u<ar+140?Math.sin((u-ar-50)*0.2)*0.07:0,point=u>ar+140;{ctx.save();ctx.translate(90,G);ctx.scale(2,2);actor2({skin:'#e8c0a0',hair:'#e8e8e8',hs:'bald',beard:'#e8e8e8',robe:'#5a5a6a',robe2:'#3a3a4a',acc:'glasses'},-10,-30,1,{t:u,fh:point?[20.4,9]:[14.2,6.6],fopen:point,bh:[9.4,15.6],head:-0.08+nod,look:point?[1,0.2]:[0.6,-0.7],mouth:point?'smile':'line',lean:-0.03});ctx.restore()}}
   /* a senhora à direita: cochicha, cobre a boca com a mão, e se aproxima um passo */
-  {const step=Math.max(0,Math.min(1,(u-ar-30)/60)),ex=440-step*14;{ctx.save();ctx.translate(ex,G);ctx.scale(2,2);actor2({skin:'#c89068',hair:'#1a1008',hs:'bun',robe:'#e85a7a',robe2:'#b83a5a',acc:'earrings'},-10,-30,-1,{t:u+40,wk:step>0&&step<1?step*Math.PI*2:undefined,spd:0.6,fh:u>ar+60?[14.6,4.9]:undefined,fopen:true,mouth:u>ar+60?'o':'line',eyes:u>ar+140?'happy':'open',look:[1,-0.3],head:-0.05});ctx.restore()}}
-  {ctx.save();ctx.translate(gx,G);ctx.scale(2.6,2.6);actor2({skin:'#8a5a3a',hair:'#1a1008',hs:'curly',robe:'#3a7ad8',robe2:'#2a4a9a'},-10,-30,-1,{t:u,wk:spd>0?wph:undefined,spd,head:-0.18*still+0.04*touch,look:[1,-0.9*still],headY:0,lean:-0.05*still,brow:0.6*touch,eyes:touch>0.9&&Math.sin(u*0.04)>0.6?'closed':'open',mouth:touch>0.5?'o':'line',fh:touch>0?[11+(12.6-11)*easeA(touch),17+(10.4-17)*easeA(touch)]:undefined,fopen:true,tear:tear>0?tear:0});ctx.restore()}
+  {const step=Math.max(0,Math.min(1,(u-ar)/60)),ex=440-step*14;{ctx.save();ctx.translate(ex,G);ctx.scale(2,2);actor2({skin:'#c89068',hair:'#1a1008',hs:'bun',robe:'#e85a7a',robe2:'#b83a5a',acc:'earrings'},-10,-30,-1,{t:u+40,wk:step*Math.PI*2,spd:Math.sin(step*Math.PI)*0.7,fh:u>ar+30?[14.6,4.9]:undefined,fopen:true,mouth:u>ar+30?'o':'line',eyes:u>ar+110?'happy':'open',look:[1,-0.3],head:-0.05});ctx.restore()}}
+  {/* andar fluido: tronco um pouco inclinado para a frente enquanto anda, cabeça que balança atrasada, braços que balançam com atraso em relação às pernas (o cotovelo dobra quando o braço vai para a frente);
+     ao parar, o peso vai um pouco para a frente e volta (assentar); depois a mão da frente sobe num arco até o peito e abre quando encosta; respira fundo, emocionado */
+   const stp=Math.max(0,u-ar+10),settle=stp>0?Math.sin(Math.min(stp,60)/60*Math.PI)*Math.exp(-stp/45)*0.05:0,lean=0.02*spd+settle-0.05*still+Math.sin(u*0.05)*0.012*touch,bob=-Math.abs(Math.sin(wph))*1.5*spd+0.6*spd,hY=-27+bob,cl=Math.cos(lean),sl=Math.sin(lean);
+   const armT=(front)=>{const sx=front?3:-2.8,Sx=sx*cl+18.4*sl,Sy=hY+sx*sl-18.4*cl,sw=Math.sin(wph-0.4+(front?Math.PI:0))*0.34*spd+(front?0:0.05)*still,aa=Math.PI/2+sw-lean*0.6,rr=19.9-Math.max(0,-sw)*1.6-0.25;return [(Sx+Math.cos(aa)*rr+(front?0.6:-0.3))/2+10,(Sy+Math.sin(aa)*rr)/2+30]};
+   const fr=armT(true),br=armT(false),ch=[12.5,10.6+Math.sin(u*0.05)*0.25*touch],te=easeA(touch),arc=Math.sin(te*Math.PI)*1.6,fh=[fr[0]+(ch[0]-fr[0])*te+arc*0.6,fr[1]+(ch[1]-fr[1])*te-arc];
+   ctx.save();ctx.translate(gx,G);ctx.scale(2.6,2.6);actor2({skin:'#8a5a3a',hair:'#1a1008',hs:'curly',robe:'#3a7ad8',robe2:'#2a4a9a'},-10,-30,-1,{t:u,wk:wph,spd,stride:22,head:-0.18*still+0.04*touch+Math.sin(u*0.05)*0.015*touch-Math.sin(wph*2-0.9)*0.025*spd-lean*0.3,look:[1,-0.9*still],gait:'nat',headY:0,lean,brow:0.6*touch,eyes:touch>0.9&&Math.sin(u*0.04)>0.6?'closed':'open',mouth:touch>0.5?'o':'line',fh,bh:br,fopen:touch>0.55,tear:tear>0?tear:0});ctx.restore()}
   for(let k=0;k<24;k++){const q2=((u*0.4+k*15)%160)/160;ctx.globalAlpha=Math.sin(q2*Math.PI)*.8*Math.max(0.25,still);circ(186+((k*37)%140),134-q2*110,1.4,CORES[k%17][1])}ctx.globalAlpha=1;
   ctx.restore()}
 
@@ -11953,12 +12019,12 @@ function scLinha(t,E,SS,SE){const u=t-SS,N=PH.length,SW=VW*0.9,OV=VW*0.16,LX=VW*
   rect(0,0,VW,12,'#000');rect(0,VH-8,VW,8,'#000');
   const fin=walkT+LINHA_INTRO;{const ba=Math.max(endFade(10,LINHA_INTRO+40,u,50),endFade(fin-10,SE-SS-10,u,50));if(ba>0){ctx.globalAlpha=ba*0.55;rect(0,VH*0.42-22,VW,40,'#140e0a');ctx.globalAlpha=1}}endLines([['O feitiço do Ditador Cinzento se desfez.',10,LINHA_INTRO+40],['Dezessete eras. Dezessete cores.',fin-10,fin+170],['Um só mundo, pintado por muitas mãos.',fin+180,SE-SS-10]],VH*0.42,0,14,'#fff2d0',u)}
 /* ===== A VIDA POSSÍVEL: os ofícios que nos mantêm vivos (tons apagados, cuidadosos, necessários) ===== */
-const OFC=[{n:'a médica cuida',o:{skin:'#c89068',hair:'#1a1008',hs:'bun',robe:'#f4f4f4',robe2:'#cdd2dc',tool:'steth'}},{n:'o agricultor planta',o:{skin:'#a8704a',hair:'#2a1a0a',hs:'short',robe:'#7a8a5a',robe2:'#5a6a3a',hat:'straw',tool:'hoe'}},{n:'o pedreiro constrói',o:{skin:'#e8c0a0',hair:'#5a3a1a',hs:'short',robe:'#3a5a8a',robe2:'#2a4a6a',tool:'trowel'}},{n:'a padeira alimenta',o:{skin:'#8a5a3a',hair:'#1a1008',hs:'curly',robe:'#f0e8d8',robe2:'#c9bba0',tool:'bread'}},{n:'a professora ensina',o:{skin:'#f0cca8',hair:'#8a4a1a',hs:'long',robe:'#8a4a6a',robe2:'#6a2a4a',tool:'book',toolc:'#3a6ad8'}}];
+const OFC=[{n:'a médica cuida',o:{skin:'#c89068',hair:'#1a1008',hs:'bun',robe:'#f4f4f4',robe2:'#cdd2dc',tool:'steth'}},{n:'o agricultor planta',o:{skin:'#a8704a',hair:'#2a1a0a',hs:'short',robe:'#7a8a5a',robe2:'#5a6a3a',hat:'straw',tool:'hoe'}},{n:'o pedreiro constrói',o:{skin:'#e8c0a0',hair:'#5a3a1a',hs:'short',robe:'#3a6ac8',robe2:'#2a4a9a',hat:'helmet',helmc:'#f29a1a',apron:'#f0892a',pants:'#e07a22',tool:'trowel'}},{n:'a padeira alimenta',o:{skin:'#8a5a3a',hair:'#1a1008',hs:'curly',robe:'#f0e8d8',robe2:'#c9bba0',tool:'bread'}},{n:'a professora ensina',o:{skin:'#f0cca8',hair:'#8a4a1a',hs:'long',robe:'#8a4a6a',robe2:'#6a2a4a',tool:'book',toolc:'#3a6ad8'}}];
 function scOficios(t,E,SS,SE){const u=t-SS,G=VH-40,SP=VW*0.62,D=SE-SS,camX=Math.max(0,Math.min((OFC.length-1)*SP,(u-60)/(D-260)*(OFC.length-1)*SP)),dusk=Math.max(0,Math.min(1,(u-(D-220))/160));
   const sky=ctx.createLinearGradient(0,0,0,G);sky.addColorStop(0,dusk>0?'#4a4a6a':'#9ab0c0');sky.addColorStop(1,'#d8d0c0');ctx.fillStyle=sky;ctx.fillRect(0,0,VW,G);
   {const sk=impLayer('OFB',600,260,(w,h)=>{const R=impRand(91);for(let k=0;k<14;k++){const x=k*44+R()*8,hh=40+R()*70;rect(x,h-hh,40,hh,['#b8b4ac','#a8a49c','#c4beb4'][k%3]);for(let r=0;r<hh/14-1;r++)for(let c=0;c<3;c++)rect(x+5+c*12,h-hh+6+r*14,6,7,'#9a968e')}for(let k=0;k<4;k++){const cx=40+k*150,cy=40+(k%2)*24;ctx.globalAlpha=.85;[[0,0,14],[-14,4,10],[14,4,11],[-5,-6,10]].forEach(([a,b,r])=>circ(cx+a,cy+b,r,'#f4f4f0'));ctx.globalAlpha=1}});const off=((camX*0.3)%600+600)%600;for(let x=-off;x<VW;x+=600)ctx.drawImage(sk,x,G-260,600,260)}
   const bld=(x,k)=>{const C=['#d8d0c4','#c8c0a8','#c8beb0','#d8c8b0','#c4c8c0'][k],y=G-118;if(k===1){ctx.fillStyle='#b8b090';ctx.beginPath();ctx.moveTo(x-40,G);ctx.quadraticCurveTo(x+60,G-50,x+170,G);ctx.fill();rect(x+120,G-46,36,46,'#a89878');ctx.fillStyle='#8a7a6a';ctx.beginPath();ctx.moveTo(x+116,G-46);ctx.lineTo(x+138,G-62);ctx.lineTo(x+160,G-46);ctx.fill();return}
-    rect(x-30,y,170,118,C);rect(x-34,y-6,178,8,'#9a948a');for(let c=0;c<4;c++)rect(x-18+c*40,y+16,22,26,'#8a96a0');const sign=['POSTO DE SAÚDE','','CONSTRUÇÃO CIVIL','PADARIA','ESCOLA'][k],sW=k===2?98:78;rect(x+18,y-22,sW,16,'#f4f0e6');ctx.fillStyle='#5a5a5a';ctx.font='800 8px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign,x+18+sW/2,y-14);if(k===0){rect(x+100,y-22,16,16,'#f4f0e6');rect(x+106,y-19,4,10,'#a85a5a');rect(x+103,y-16,10,4,'#a85a5a')}if(k===2){ctx.strokeStyle='#8a8a7a';ctx.lineWidth=2;for(let q=0;q<4;q++){ctx.beginPath();ctx.moveTo(x-30+q*50,y);ctx.lineTo(x-30+q*50,G);ctx.stroke()}ctx.beginPath();ctx.moveTo(x-30,y+40);ctx.lineTo(x+140,y+40);ctx.stroke()}};
+    rect(x-30,y,170,118,C);rect(x-34,y-6,178,8,'#9a948a');for(let c=0;c<4;c++)rect(x-18+c*40,y+16,22,26,'#8a96a0');const sign=['HOSPITAL','','CONSTRUÇÃO CIVIL','PADARIA','ESCOLA'][k],sW=k===2?98:78;rect(x+18,y-22,sW,16,'#f4f0e6');ctx.fillStyle='#5a5a5a';ctx.font='800 8px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign,x+18+sW/2,y-14);if(k===0){rect(x+100,y-22,16,16,'#f4f0e6');rect(x+106,y-19,4,10,'#a85a5a');rect(x+103,y-16,10,4,'#a85a5a')}if(k===2){ctx.strokeStyle='#8a8a7a';ctx.lineWidth=2;for(let q=0;q<4;q++){ctx.beginPath();ctx.moveTo(x-30+q*50,y);ctx.lineTo(x-30+q*50,G);ctx.stroke()}ctx.beginPath();ctx.moveTo(x-30,y+40);ctx.lineTo(x+140,y+40);ctx.stroke()}};
   OFC.forEach((w,k)=>{const x=VW*0.5+k*SP-camX;if(x>-200&&x<VW+200)bld(x,k)});
   rect(0,G,VW,VH-G,'#9a948a');for(let k=-1;k<VW/30+2;k++)rect(k*30-(camX%30),G,1,VH-G,'#8a847a');rect(0,G,VW,3,'#b8b2a8');
   const OFCV=0.72;/* ritmo dos ofícios: tudo um pouco mais devagar, com mais quadros em cada movimento */OFC.forEach((w,k)=>{const x=VW*0.5+k*SP-camX;if(x<-160||x>VW+160)return;const o=Object.assign({},w.o),S=2.3,lu=typeof OFCDBG!=='undefined'?OFCDBG+k*37:(u-(60+k/(OFC.length-1)*(D-260)))*OFCV+[220,0,220,150,250][k]+8400;/* cada ofício chega ao meio da tela no meio da sua ação, com a câmera passando sem parar */
@@ -11971,17 +12037,20 @@ function scOficios(t,E,SS,SE){const u=t-SS,G=VH-40,SP=VW*0.62,D=SE-SS,camX=Math.
     const KEY=(c,K)=>{/* quadros-chave: [tempo, {valores}, curva] */for(let i=0;i<K.length-1;i++)if(c>=K[i][0]&&c<K[i+1][0]){const q=(K[i+1][2]||E)((c-K[i][0])/(K[i+1][0]-K[i][0])),A=K[i][1],B=K[i+1][1],r={};for(const n in A)r[n]=Array.isArray(A[n])?mix(A[n],B[n],q):A[n]+(B[n]-A[n])*q;return r}return Object.assign({},K[K.length-1][1])};
     const grip=(h,ang,skin,ax,sc)=>{/* dedos fechados por cima de um cabo segurado com as duas mãos */ctx.save();ctx.translate(ax===undefined?x:ax,G);ctx.scale(sc||S,sc||S);ctx.translate(h[0],h[1]);ctx.rotate(ang);ctx.lineCap='round';for(const [lw,col] of [[1.3,'#2a1a10'],[0.78,skin]])for(let f=0;f<3;f++){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-0.5+f*0.62,-1.05);ctx.lineTo(-0.35+f*0.62,0.9);ctx.stroke()}ctx.restore()};
     if(k===0){/* a médica: leva o estetoscópio ao peito do menino em três pontos, fecha os olhos para ouvir, ele respira fundo; no fim os dois sorriem */
-      const c=(lu%440)/440,bx=x+46,Sb=1.85,by=G-23+13.5*Sb;
+      const c=(lu%440)/440,bx=x+43,Sb=1.85,by=G-23+13.5*Sb;
       rect(x+22,G-24,48,5,'#9a8a7a');rect(x+22,G-24,48,1.4,'#b8a898');rect(x+25,G-19,3,19,'#6a5a4a');rect(x+64,G-19,3,19,'#6a5a4a');
       const spots=[[-0.6,-1.2],[0.7,-0.2],[-0.2,1.1]],K=[[0,{s:-1,br:0}],[0.14,{s:0,br:0}],[0.3,{s:0,br:1}],[0.36,{s:1,br:0}],[0.52,{s:1,br:1}],[0.58,{s:2,br:0}],[0.74,{s:2,br:1}],[0.82,{s:3,br:0}],[1,{s:3,br:0}]];
       let seg=0;for(let i=0;i<K.length-1;i++)if(c>=K[i][0]&&c<K[i+1][0]){seg=i;break}const q=E((c-K[seg][0])/(K[seg+1][0]-K[seg][0])),sa=K[seg][1].s,sb=K[seg+1][1].s,moving=sa!==sb,listen=!moving&&sa>=0&&sa<3,fin=c>0.82;
       const brth=listen?(1-Math.cos(((c-K[seg][0])/(K[seg+1][0]-K[seg][0]))*Math.PI*2))/2:0;
       const boy=drawA({ff:[5.6+Math.sin(lu*0.06)*0.7,7.6],bf:[4.8+Math.sin(lu*0.06+2)*0.7,7.6],lean:-0.04-brth*0.06,head:-brth*0.08,eyes:fin?'happy':listen&&brth>0.5?'closed':'open',mouth:fin?'smile':brth>0.4?'o':'line',fh:[15.6,17.2],bh:[14.4,17.6],look:[-0.2,-0.2]},Object.assign({},KID,{robe:'#8aa0c8',robe2:'#6a80a8',pants:'#4a4a5a'}),bx,-1,Sb,by);
-      /* peito do menino: entre os ombros, um pouco abaixo (sobe quando ele respira) */const sh=boy.f.sh,shb=boy.b.sh,chest=[(sh[0]+shb[0])/2,(sh[1]+shb[1])/2+3.2-brth*0.5],spotW=i=>{const sp=i<0||i>2?null:spots[i];return sp?Wp([chest[0]-sp[0]*0,chest[1]+sp[1]],bx,Sb,by).map((v,j)=>j?v:v+sp[0]*2):Wp([chest[0],chest[1]+6],bx,Sb,by).map((v,j)=>j?v:v-14)};
+      /* peito do menino: entre os ombros, um pouco abaixo (sobe quando ele respira) */const sh=boy.f.sh,shb=boy.b.sh,chest=[(sh[0]+shb[0])/2,(sh[1]+shb[1])/2+3.2-brth*0.5],spotW=i=>{const sp=i<0||i>2?null:spots[i];return sp?Wp([chest[0]-sp[0]*0,chest[1]+sp[1]],bx,Sb,by).map((v,j)=>j?v:v+sp[0]*0.8-2.4):Wp([chest[0],chest[1]+6],bx,Sb,by).map((v,j)=>j?v:v-14)};
       const pa=spotW(sa<0?3:sa),pb=spotW(sb<0?3:sb),pw=moving?arcP(pa,pb,q,sa===-1||sb===3?6:4):pa,pt=Lx(pw[0],pw[1]),tA=-0.2;
       const doc=drawA({lean:0.12+(listen?0.06:0),crouch:0.12,head:(listen?0.16:0)+(fin?Math.sin((c-0.82)/0.18*Math.PI*4)*0.07:0),eyes:listen?'closed':fin?'happy':'open',mouth:fin?'smile':'line',brow:listen?0.5:0,look:[1,0.4],fh:TH(pt,tA,[1.4,0]),toolA:tA,fNoFing:true,fCurl:0.85,
         tool:g=>{g.fillStyle='#2a1a10';g.beginPath();g.arc(1.4,0,1.45,0,7);g.fill();g.fillStyle='#c8ccd8';g.beginPath();g.arc(1.4,0,1.1,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(1.1,-0.35,0.35,0,7);g.fill();return [1.4,0]},bh:[9.6,22.6],ff:[2.2,0],bf:[-1.6,0]});
-      /* tubo do estetoscópio: das orelhas (passando pelo pescoço) até o disco na mão */{const n=Wp(doc.f.sh),tip=Wp(doc.f.tip||doc.f.hand),nx=n[0]-2,ny=n[1]-7;ctx.strokeStyle='#2a2a34';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(nx+3,ny-5);ctx.quadraticCurveTo(nx-2,ny+2,nx+1,ny+5);ctx.quadraticCurveTo((nx+tip[0])/2,Math.max(ny,tip[1])+12,tip[0],tip[1]);ctx.stroke();ctx.strokeStyle='#8a8a96';ctx.lineWidth=0.5;ctx.stroke()}}
+      /* estetoscópio: as olivas dentro da orelha dela, as hastes de metal descem pelo pescoço até a junção, e o tubo cai num arco até o disco na mão */{const ea=doc.ear?Wp(doc.ear):Wp(doc.f.sh),sh=Wp(doc.f.sh),tip=Wp(doc.f.tip||doc.f.hand),Y=[ea[0]*0.35+sh[0]*0.65+2.2,ea[1]*0.3+sh[1]*0.7+1.5];
+        ctx.lineCap='round';ctx.strokeStyle='#2a2a34';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(ea[0],ea[1]);ctx.quadraticCurveTo(ea[0]+2.4,ea[1]+3.4,Y[0],Y[1]);ctx.stroke();ctx.strokeStyle='#b8bcc8';ctx.lineWidth=0.55;ctx.stroke();
+        ctx.fillStyle='#2a2a34';ctx.beginPath();ctx.arc(ea[0],ea[1],1,0,7);ctx.fill();ctx.fillStyle='#9a9eaa';ctx.beginPath();ctx.arc(ea[0],ea[1],0.55,0,7);ctx.fill();
+        ctx.strokeStyle='#2a2a34';ctx.lineWidth=1.45;ctx.beginPath();ctx.moveTo(Y[0],Y[1]);ctx.quadraticCurveTo((Y[0]+tip[0])/2,Math.max(Y[1],tip[1])+9,tip[0],tip[1]);ctx.stroke();ctx.strokeStyle='#8a8a96';ctx.lineWidth=0.5;ctx.stroke();ctx.fillStyle='#2a2a34';ctx.beginPath();ctx.arc(Y[0],Y[1],0.9,0,7);ctx.fill()}}
     if(k===1){/* o agricultor capinando com peso: ergue a enxada por cima da cabeça arqueando o corpo para trás (antecipação), segura um instante, desce rápido com o corpo todo, os joelhos cedem no impacto e a terra voa; puxa a terra para si e se ajeita */
       const c=(lu%210)/210,SOIL=o._bx||x+52;
       for(let r=0;r<6;r++){const px=x+86+r*15;ell(px,G-1,7,2.4,'#6a5a3a');ctx.strokeStyle='#5a7a4a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px,G-2);ctx.lineTo(px+Math.sin(lu*0.03+r)*0.8,G-10-(r%2)*4);ctx.stroke();ell(px-3,G-8-(r%2)*4,3,1.4,'#6a8a5a');ell(px+3,G-10-(r%2)*4,3,1.4,'#6a8a5a')}
@@ -12004,82 +12073,78 @@ function scOficios(t,E,SS,SE){const u=t-SS,G=VH-40,SP=VW*0.62,D=SE-SS,camX=Math.
        ctx.lineCap='round';ctx.strokeStyle='#2a1a10';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(b0[0],b0[1]);ctx.lineTo(tip[0],tip[1]);ctx.stroke();ctx.strokeStyle='#9a6a34';ctx.lineWidth=2.2;ctx.stroke();ctx.strokeStyle='#c89a5a';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(b0[0]-uy*0.5,b0[1]+ux*0.5);ctx.lineTo(tip[0]-uy*0.5,tip[1]+ux*0.5);ctx.stroke();
        /* lâmina: perpendicular ao cabo, voltada para a terra */if(c>0.45&&c<0.5)o._bx=tip[0]-uy*10;ctx.save();ctx.translate(tip[0],tip[1]);ctx.rotate(Math.atan2(uy,ux));ctx.fillStyle='#2a1a10';ctx.beginPath();ctx.moveTo(-2,-2.6);ctx.lineTo(2.4,-2.6);ctx.lineTo(3,11);ctx.lineTo(-3.2,11);ctx.closePath();ctx.fill();ctx.fillStyle='#7a7e88';ctx.beginPath();ctx.moveTo(-1.3,-1.9);ctx.lineTo(1.7,-1.9);ctx.lineTo(2.2,10.2);ctx.lineTo(-2.4,10.2);ctx.closePath();ctx.fill();ctx.fillStyle='#c8ccd4';ctx.fillRect(-2.3,8.6,4.4,1.6);ctx.restore()}
       grip(a.b.hand,Math.atan2(a.f.hand[1]-a.b.hand[1],a.f.hand[0]-a.b.hand[0]),'#8a5a3a');grip(a.f.hand,Math.atan2(a.f.hand[1]-a.b.hand[1],a.f.hand[0]-a.b.hand[0]),o.skin)}
-    if(k===2){/* o pedreiro, com os 12 princípios: tempo calmo com pausas, antecipação antes de cada esforço, arcos, sobreposição;
-      tudo ao alcance (parede atrás, cavalete baixo com a lata e a pilha à frente), então ele não precisa virar;
-      a colher e o tijolo têm sempre o mesmo tamanho e passam de um lugar para outro sem pular; o tijolo é pego por cima, com a palma em cima e os dedos na face;
-      a parede sobe tijolo a tijolo sobre a massa que a colher espalhou */
-      const PER=360,n=Math.floor(lu/PER),t=lu%PER,AX=x,BW=8.5,BH=4.5,WX=AX+14,ROW0=G-36,PI2=Math.PI/2;
+    if(k===2){/* o pedreiro só faz o ofício: a colher fica sempre na mão da frente, ele pega massa na lata, espalha no lugar do tijolo,
+      e com a outra mão pega um tijolo da pilha e assenta sobre a massa; tempo calmo, antecipação antes de cada esforço, arcos e sobreposição */
+      const PER=320,n=Math.floor(lu/PER),t=lu%PER,AX=x,BW=8.5,BH=4.5,WX=AX+14,ROW0=G-36;
       const SLOTS=[[0,0],[BW,0],[BW/2,1]],cur=n%SLOTS.length,sl=SLOTS[cur],sx=WX+sl[0],sy=ROW0-sl[1]*(BH+1);
-      const brk=(bx,by)=>{rect(bx,by,BW,BH,'#b07a62');rect(bx,by,BW,1,'#c8907a');rect(bx,by+BH-0.8,BW,0.8,'#96644e');ctx.strokeStyle='#4a2a1a';ctx.lineWidth=.45;ctx.strokeRect(bx,by,BW,BH)},
-        brkB=(bx,by)=>{rect(bx,by,BW,BH,'#c8a594');rect(bx,by,BW,0.8,'#d6b8a8');ctx.strokeStyle='#e2dacd';ctx.lineWidth=.7;ctx.strokeRect(bx,by,BW,BH)};
-      /* parede atrás dele, cortada nas pontas como uma parede de verdade */ctx.save();ctx.beginPath();ctx.rect(AX-26,ROW0,70,G-ROW0);ctx.clip();for(let r=0;r<8;r++)for(let cc=-4;cc<10;cc++)brkB(AX-26+cc*BW+(r%2)*BW/2,G-BH-r*BH);ctx.restore();
+      const brk=(bx,by)=>{rect(bx,by,BW,BH,'#c4583c');rect(bx,by,BW,1,'#da7558');rect(bx,by+BH-0.8,BW,0.8,'#9a3e2a');ctx.strokeStyle='#4a2014';ctx.lineWidth=.45;ctx.strokeRect(bx,by,BW,BH)},
+        brkB=(bx,by)=>{rect(bx,by,BW,BH,'#c86a50');rect(bx,by,BW,0.8,'#d8826a');ctx.strokeStyle='#eee4d6';ctx.lineWidth=.7;ctx.strokeRect(bx,by,BW,BH)};
+      /* parede atrás dele */ctx.save();ctx.beginPath();ctx.rect(AX-26,ROW0,70,G-ROW0);ctx.clip();for(let r=0;r<8;r++)for(let cc=-4;cc<10;cc++)brkB(AX-26+cc*BW+(r%2)*BW/2,G-BH-r*BH);ctx.restore();
       for(let i=0;i<cur;i++){const s2=SLOTS[i],x2=WX+s2[0],y2=ROW0-s2[1]*(BH+1);rect(x2-0.3,y2-1,BW+0.6,1.5,'#8e8270');brk(x2,y2-1-BH)}
-      const np=3-(t>=200?1:0),pileAt=i=>[AX+20.5+BW/2-(i===2?3.5:0),G-18-i*BH-BH/2];
+      /* nível de bolha amarelo deitado em cima do muro */{const lx=AX+33,ly=ROW0-2.2;rect(lx-0.4,ly-0.4,10.8,2.6,'#2a1a10');rect(lx,ly,10,1.8,'#f2cf2a');rect(lx,ly,10,0.5,'#f8e27a');for(const vx of [1.6,4.6,7.6]){rect(lx+vx,ly+0.35,1.6,1.1,'#2a1a10');rect(lx+vx+0.25,ly+0.55,1.1,0.7,'#b8e870')}}
+      const pileAt=i=>[AX+20.5+BW/2,G-18-i*BH-BH/2],took=t>=150;
       const ST=w._st||(w._st={min:0,max:0,n:-1});if(ST.n!==n){ST.n=n;ST.min=1e9;ST.max=-1e9}
-      const TIP=[3.9,0.1],LF=(p)=>[10+(p[0]-AX)/S,30+(p[1]-G)/S],WF=(c)=>[AX+(c[0]-10)*S,G+(c[1]-30)*S];
-      const dur=(a,b)=>E(Math.max(0,Math.min(1,(t-a)/(b-a)))),seg=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
-      const restW=WF([12.4,16.8]),restP=()=>[restW[0]+0.8*S*Math.cos(HS.ha),restW[1]+0.8*S*Math.sin(HS.ha)];
-      /* a mão tem um ângulo e um fechamento contínuos: nunca troca de pose de um quadro para o outro */
-      const HS=w._hs||(w._hs={ha:1.45,f:-1});
-      const wristOfBrick=(bc,ha)=>[bc[0]-0.8*S*Math.cos(ha),bc[1]-(0.75+BH/S/2)*S-0.8*S*Math.sin(ha)],
-        tipToWrist=(pt,tA,ha)=>[pt[0]-0.8*S*Math.cos(ha)-S*(TIP[0]*Math.cos(tA)-TIP[1]*Math.sin(tA)),pt[1]-0.8*S*Math.sin(ha)-S*(TIP[0]*Math.sin(tA)+TIP[1]*Math.cos(tA))];
-      /* corpo: poses-chave com entrada e saída suaves (antecipação antes de cada esforço) */
-      const BK=[[0,{l:.05,c:.04,h:0,hd:.06}],[10,{l:.14,c:.08,h:.15,hd:.12}],[20,{l:.24,c:.16,h:.28,hd:.14}],[26,{l:.22,c:.14,h:.25,hd:.13}],[40,{l:.3,c:.26,h:.35,hd:.16}],[44,{l:.3,c:.27,h:.36,hd:.17}],
-        [64,{l:.1,c:.04,h:.1,hd:.02}],[80,{l:.22,c:.08,h:.3,hd:.1}],[134,{l:.26,c:.1,h:.4,hd:.12}],[150,{l:.1,c:.04,h:.1,hd:.04}],[172,{l:.22,c:.14,h:.25,hd:.12}],
-        [200,{l:.34,c:.3,h:.4,hd:.2}],[212,{l:.36,c:.34,h:.42,hd:.2}],[228,{l:.22,c:.22,h:.3,hd:.14}],[252,{l:-.02,c:.04,h:-.05,hd:.04}],[270,{l:.2,c:.08,h:.3,hd:.12}],
-        [282,{l:.18,c:.08,h:.28,hd:.12}],[296,{l:.24,c:.1,h:.35,hd:.15}],[322,{l:.28,c:.12,h:.4,hd:.18}],[334,{l:.08,c:.04,h:.1,hd:.02}],[342,{l:.03,c:.02,h:0,hd:-.07}],[350,{l:.04,c:.05,h:0,hd:.08}],[360,{l:.05,c:.04,h:0,hd:.06}]];
+      const TIP=[3.9,0.1],LF=(p)=>[10+(p[0]-AX)/S,30+(p[1]-G)/S];
+      const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),Ee=(a,b)=>E(ramp(a,b));
+      const tipToWrist=(pt,tA,ha)=>[pt[0]-0.8*S*Math.cos(ha)-S*(TIP[0]*Math.cos(tA)-TIP[1]*Math.sin(tA)),pt[1]-0.8*S*Math.sin(ha)-S*(TIP[0]*Math.sin(tA)+TIP[1]*Math.cos(tA))];
+      /* corpo: inclina para a lata, para a parede e para a pilha; volta a se aprumar entre um esforço e outro */
+      const BK=[[0,{l:.06,c:.04,h:.05,hd:.06}],[14,{l:.02,c:.02,h:0,hd:.04}],[34,{l:.28,c:.2,h:.32,hd:.16}],[44,{l:.3,c:.22,h:.34,hd:.16}],[66,{l:.14,c:.06,h:.15,hd:.06}],
+        [80,{l:.24,c:.1,h:.34,hd:.12}],[118,{l:.27,c:.11,h:.38,hd:.13}],[134,{l:.08,c:.04,h:.06,hd:.04}],[146,{l:.28,c:.2,h:.34,hd:.2}],[152,{l:.33,c:.27,h:.4,hd:.22}],[157,{l:.35,c:.32,h:.42,hd:.22}],[168,{l:.16,c:.08,h:.2,hd:.08}],
+        [186,{l:.18,c:.08,h:.26,hd:.1}],[204,{l:.3,c:.16,h:.38,hd:.17}],[214,{l:.33,c:.19,h:.41,hd:.18}],[224,{l:.27,c:.14,h:.33,hd:.15}],[238,{l:.24,c:.12,h:.3,hd:.14}],[262,{l:.04,c:.03,h:0,hd:-.04}],[290,{l:.05,c:.04,h:.02,hd:.07}],[320,{l:.06,c:.04,h:.05,hd:.06}]];
       const Q=KEY(t,BK.map(([a,b])=>[a,b,E])),P={lean:Q.l,crouch:Q.c,hip:Q.h,head:Q.hd,ff:[1.6,0],bf:[-1.6,0],look:[1,0.6],brow:0,mouth:'line'};
-      if(t>=210&&t<246)P.brow=0.6;if(t>=296&&t<322)P.brow=0.4;if(t>=330)P.mouth='smile';if(t%151<4)P.eyes='closed';if(t>=330&&t<352)P.look=[0.6,0.2];
-      let mode='op',tip=null,tA=0,blob=0,press=0,pc=null,th=0,wb=null,up=0,haT=1.45,cu=0.35;
-      const ramp=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),A0=1.0,T0=[AX+9.5,G-23.6],tubIn=[AX+6.6,G-24.4],hi=[AX+13,G-44],ax=[Math.cos(A0),Math.sin(A0)];
-      const palmOfTip=(pt,a,ha)=>{const w0=tipToWrist(pt,a,ha);return [w0[0]+0.8*S*Math.cos(ha),w0[1]+0.8*S*Math.sin(ha)]};
-      /* pilha: o tijolo de cima fica um pouco para fora, do lado dele, para os dedos entrarem por baixo */
-      const top=pileAt(2),yB=top[1]+BH/2,pv=[top[0]+BW/2,yB],h30=BH/S,onPalm=(c,a)=>[c[0]+Math.cos(a)*1.2*S-Math.sin(a)*(-1.2-h30/2)*S,c[1]+Math.sin(a)*1.2*S+Math.cos(a)*(-1.2-h30/2)*S],
-        tilted=a=>[pv[0]+Math.cos(a)*(-BW/2)-Math.sin(a)*(-BH/2),pv[1]+Math.sin(a)*(-BW/2)+Math.cos(a)*(-BH/2)],
-        PU=[top[0]-BW/2+3.6-6.2,yB+1.25*S],sit=[sx+BW/2,sy-1.4-BH/2];
-      if(t<26){/* pega a colher: a mão já chega aberta e no ângulo do cabo, entra ao longo dele e os dedos fecham aos poucos */
-        haT=A0;cu=t<8?0.35*(1-E(ramp(0,8))):E(ramp(12,20));
-        if(t<18){const g0=palmOfTip(T0,A0,A0),pre=[g0[0]-ax[0]*6,g0[1]-ax[1]*6-1];pc=t<10?arcP(restP(),pre,E(ramp(0,10)),3):mix(pre,g0,E(ramp(10,18)))}
-        else{mode='tr';tip=T0;tA=A0}}
-      else if(t<40){mode='tr';const q=dur(26,40);tip=mix(T0,tubIn,q);tA=A0+(0.5-A0)*q;cu=1}
-      else if(t<44){mode='tr';tip=tubIn;tA=0.5;blob=1;cu=1}
-      else if(t<64){mode='tr';const q=dur(44,64);tip=arcP(tubIn,hi,q,4);tA=0.5-0.6*q;blob=1;cu=1}
-      else if(t<80){mode='tr';const q=dur(64,80),a=[sx+0.6,sy-0.75];tip=arcP(hi,a,q,2);tA=-0.1+0.22*q;blob=1;cu=1}
-      else if(t<134){mode='tr';cu=1;let xx,dir=0;if(t<106){const q=dur(80,106);xx=sx+0.6+(BW-1.2)*q;dir=1;blob=1-0.7*q}else if(t<112){xx=sx+BW-0.6;blob=0.3}else{const q=dur(112,134);xx=sx+BW-0.6-(BW-1.8)*q;dir=-1;blob=0.3*(1-q)}
-        tip=[xx,sy-0.75];tA=0.12+0.1*dir;ST.min=Math.min(ST.min,xx);ST.max=Math.max(ST.max,xx)}
-      else if(t<150){mode='tr';cu=1;const q=dur(134,150);tip=arcP([sx+1.2,sy-0.75],[AX+12,G-46],q,4);tA=0.02-0.4*q}
-      else if(t<172){mode='tr';cu=1;const q=dur(150,172);tip=arcP([AX+12,G-46],T0,q,3);tA=-0.38+(A0+0.38)*q}
-      else if(t<200){/* solta a colher, abre a mão devagar e vira a palma para cima, indo por baixo da ponta do tijolo */
-        haT=t<180?A0:0;cu=t<180?1-E(ramp(172,180)):0.15;up=E(ramp(178,192));const rel=palmOfTip(T0,A0,A0),pre=[PU[0]-5,PU[1]+3];pc=t<188?arcP(rel,pre,E(ramp(172,188)),5):mix(pre,PU,E(ramp(188,200)))}
-      else if(t<212){/* levanta a ponta: o tijolo inclina sobre a quina de trás */haT=0;up=1;cu=0.15+0.25*E(ramp(200,212));th=0.2*E(ramp(200,212));pc=[PU[0],PU[1]-BW*Math.sin(th)*0.75];wb={c:tilted(th),a:th}}
-      else if(t<228){/* puxa para si: o tijolo escorrega da pilha para a palma e fica reto */haT=0;up=1;cu=0.4+0.1*ramp(212,228);const q=E(ramp(212,228)),p0=[PU[0],PU[1]-BW*Math.sin(0.2)*0.75],p1=[PU[0]-3,PU[1]-4];pc=mix(p0,p1,q);th=0.2*(1-q);
-        const c0=tilted(0.2),c1=onPalm(p1,0);wb={c:mix(c0,c1,q),a:th}}
-      else if(t<270){mode='bu';haT=0;up=1;cu=0.5;const p1=[PU[0]-3,PU[1]-4],above=[sit[0],sit[1]-5],pA=[above[0]-(onPalm([0,0],0)[0]),above[1]-(onPalm([0,0],0)[1])],pS=[sit[0]-onPalm([0,0],0)[0],sit[1]-onPalm([0,0],0)[1]];
-        if(t<252){const q=ramp(228,252),qq=q<0.3?0.12*(q/0.3)*(q/0.3):0.12+0.88*E((q-0.3)/0.7);pc=arcP(p1,pA,qq,4)}else pc=mix(pA,pS,Eout(ramp(252,270)))}
-      else{press=0;const pS=[sit[0]-onPalm([0,0],0)[0],sit[1]-onPalm([0,0],0)[1]],out=[pS[0]-7,pS[1]+0.6],topY=sit[1]-BH/2,PT=[sit[0]-1.5,topY-1.15*S-3],PD=[sit[0]-1.5,topY-1.15*S+0.2];
-        if(t<282){/* tira a mão por baixo, devagar; o tijolo fica na massa */haT=0;up=1;cu=0.5-0.35*E(ramp(270,282));pc=mix(pS,out,E(ramp(270,282)))}
-        else if(t<296){/* vira a palma para baixo e vai por cima do tijolo */haT=0.3;up=1-E(ramp(282,294));cu=0.15;pc=arcP(out,PT,E(ramp(282,296)),4)}
-        else if(t<322){haT=0.3;up=0;cu=0.15;const a=ramp(296,309),b=ramp(309,322);press=t<309?0.6*E(a)+0.12*Math.sin(a*Math.PI):0.6+0.4*E(b)+0.1*Math.sin(b*Math.PI);const pr=Math.min(1,press);pc=[PT[0],PT[1]+(PD[1]-PT[1])*Math.sin(Math.min(1,t<309?a*1.6:b*1.6)*Math.PI*0.5)+0.4*pr];P.head+=0.04*Math.sin(pr*Math.PI*2)}
-        else{press=1;haT=t<330?0.3:1.45;up=0;cu=0.15+0.2*E(ramp(330,350));pc=t<334?mix(PT,[PT[0]-3,PT[1]-5],E(ramp(322,334))):mix([PT[0]-3,PT[1]-5],restP(),E(ramp(334,352)))}}
-      /* massa assentada: só por onde a colher passou; o tijolo aperta e ela escorre nas juntas */
-      if(t>=80&&ST.max>ST.min){const mL=Math.max(sx,ST.min-0.6),mR=Math.min(sx+BW,ST.max+0.6),th=1.3-0.3*Math.min(1,press);rect(mL,sy-th,mR-mL,th+0.5,'#8e8270');rect(mL,sy-th,mR-mL,0.4,'#a89e8c')}
-      if(press>0){const r=0.35+0.55*Math.min(1,press);ell(sx-0.2,sy-0.6,r,0.55,'#8e8270');ell(sx+BW+0.2,sy-0.6,r,0.55,'#8e8270')}
-      if(t>=270)brk(sx,sy-1.4+0.4*Math.min(1,press)-BH);
+      if(t>=80&&t<118)P.brow=0.4;if(t>=150&&t<168)P.brow=0.5;if(t>=134&&t<214)P.look=[1,t<166?0.95:0.75];if(t>=262)P.mouth='smile';if(t%151<4)P.eyes='closed';if(t>=262&&t<300)P.look=[0.7,0.3];
+      /* colher: sempre na mão da frente */
+      const tubIn=[AX+6.6,G-24.4],REST=[AX+15.5,G-31],hi=[AX+11,G-40];let tip,tA,blob=0;
+      if(t<14){tip=REST;tA=-0.5}
+      else if(t<34){const q=Ee(14,34);tip=arcP(REST,tubIn,q,6);tA=-0.5+1.0*q}
+      else if(t<44){/* enche a colher de massa */const q=ramp(34,44);tip=[tubIn[0]+1.2*Math.sin(q*Math.PI),tubIn[1]+0.4*Math.sin(q*Math.PI)];tA=0.5-0.3*q;blob=E(q)}
+      else if(t<66){const q=Ee(44,66);tip=arcP(tubIn,hi,q,4);tA=0.2-0.5*q;blob=1}
+      else if(t<80){const q=Ee(66,80),a=[sx+0.6,sy-0.75];tip=arcP(hi,a,q,2);tA=-0.3+0.42*q;blob=1}
+      else if(t<118){/* espalha a massa do começo ao fim do lugar do tijolo */const q=Ee(80,118),xx=sx+0.6+(BW-1.2)*q;tip=[xx,sy-0.75];tA=0.12+0.06*Math.sin(q*Math.PI);blob=1-0.85*q;ST.min=Math.min(ST.min,xx);ST.max=Math.max(ST.max,xx)}
+      else if(t<136){const q=Ee(118,136);tip=arcP([sx+BW-0.6,sy-0.75],REST,q,4);tA=0.12-0.62*q;blob=0.15*(1-q)}
+      else if(t<222){tip=REST;tA=-0.5}
+      else if(t<240){/* acerta a massa que escorreu na junta, com a ponta da colher */const q=ramp(222,240),a=[sx+BW+0.3,sy-1.6];tip=arcP(REST,a,Math.sin(q*Math.PI),3);tA=-0.5+0.7*Math.sin(q*Math.PI)}
+      else{tip=REST;tA=-0.5}
+      const HS=w._hs||(w._hs={ha:-0.5,f:-1});if(HS.f!==frame){const first=HS.f<0||Math.abs(frame-HS.f)>2;HS.f=frame;HS.ha=first?tA:HS.ha+(tA-HS.ha)*0.35}const ha=HS.ha;
+      P.fhA=ha;P.fNoFing=true;P.fCurl=1;P.fh=LF(tipToWrist(tip,tA,ha));
       const trowel=g=>{g.fillStyle='#2a1a10';g.beginPath();g.ellipse(-2.0,0,0.85,0.8,0,0,7);g.fill();g.fillRect(-2.2,-0.75,4.4,1.5);g.fillStyle='#7a5030';g.beginPath();g.ellipse(-2.0,0,0.55,0.5,0,0,7);g.fill();g.fillRect(-2.0,-0.5,4.0,1);g.fillStyle='#9a6a40';g.fillRect(-2.0,-0.5,4.0,0.3);g.fillStyle='#2a1a10';g.beginPath();g.moveTo(1.9,-0.9);g.lineTo(4.4,-0.3);g.lineTo(4.4,0.5);g.lineTo(1.9,0.9);g.closePath();g.fill();g.fillStyle='#c0c4cc';g.beginPath();g.moveTo(2.1,-0.6);g.lineTo(4.1,-0.15);g.lineTo(4.1,0.35);g.lineTo(2.1,0.6);g.closePath();g.fill();if(blob>0.02){g.fillStyle='#8e8270';g.beginPath();g.ellipse(3.1,-0.7,1.25*blob+0.2,0.55*blob+0.1,0,0,7);g.fill()}return TIP};
-      const brickUp=g=>{const w2=BW/S,h=BH/S,x0=1.2-w2/2,y0=-1.2-h;g.fillStyle='#4a2a1a';g.fillRect(x0-0.1,y0-0.1,w2+0.2,h+0.2);g.fillStyle='#96644e';g.fillRect(x0,y0,w2,h);g.fillStyle='#b07a62';g.fillRect(x0,y0,w2,h-0.35);g.fillStyle='#c8907a';g.fillRect(x0,y0,w2,0.43);return [1.2,y0+h/2]};
-      if(mode==='tr')haT=tA;
-      if(HS.f!==frame){const first=HS.f<0||Math.abs(frame-HS.f)>2;HS.f=frame;HS.ha=first?haT:HS.ha+(haT-HS.ha)*(mode==='tr'?0.45:0.2)}
-      const ha=HS.ha;P.fhA=ha;P.fNoFing=true;P.fCurl=cu;P.fUp=up;
-      const wOf=c=>[c[0]-0.8*S*Math.cos(ha),c[1]-0.8*S*Math.sin(ha)];
-      if(mode==='tr'){P.fh=LF(tipToWrist(tip,tA,ha));P.tool=trowel;P.toolA=tA}
-      else{if(mode==='bu'){P.tool=brickUp;P.toolA=0}P.fh=LF(wOf(pc||restP()))}
-      for(let i=0;i<np;i++){if(i===2&&t>=200)continue;const c0=pileAt(i);brk(c0[0]-BW/2,c0[1]-BH/2)}
-      if(wb){ctx.save();ctx.translate(wb.c[0],wb.c[1]);ctx.rotate(wb.a);brk(-BW/2,-BH/2);ctx.restore()}
-      drawA(P,undefined,AX,1);
-      /* cavalete baixo na frente dele, com a lata de massa e a pilha de tijolos; a colher espetada na lata tem o mesmo tamanho da colher na mão */
+      P.tool=trowel;P.toolA=tA;
+      /* tijolo: a outra mão pega o de cima da pilha (por cima, com os dedos na face), leva num arco e assenta na massa */
+      const top=pileAt(2),SIT=[sx+BW/2,sy-1.4-BH/2],BREST=[AX+9.5,G-22];
+      /* pegar o tijolo por cima, como nas imagens: a mão desce sobre o tijolo de cima da pilha, a palma assenta na face de cima, os dedos dobram pela face da frente e o polegar fica atrás;
+         ergue (com um leve impulso), leva num arco, assenta na massa, abre os dedos e volta */
+      let bc=null,bAng=0,fk=0,hOn=null;const GR=c=>[c[0]-2.1,c[1]-BH/2-1.1];let bhW;
+      /* tempos e curvas: a mão chega num arco desacelerando, assenta e fecha os dedos; antecipação (o tijolo recua e afunda um pouco antes de subir); sobe acelerando e leva num arco;
+         chega no lugar desacelerando, com um pequeno passo além e volta (o tijolo se acomoda na massa), duas batidinhas com a mão para nivelar, os dedos abrem e a mão sai com atraso */
+      if(t<134)bhW=BREST;
+      else if(t<148){const q=Eout(ramp(134,148));bhW=arcP(BREST,GR(top),q,5)}
+      else if(t<154){const q=Ee(148,154);bc=top;fk=q;hOn=[top,0];bhW=GR(top)}
+      else if(t<158){const q=Ee(154,158);bc=[top[0]-0.5*q,top[1]+0.25*q];fk=1;hOn=[bc,0.03*q];bAng=0.03*q;bhW=GR(bc)}
+      else if(t<168){const q=Ein(ramp(158,168)),a0=[top[0]-0.5,top[1]+0.25];bc=[a0[0]+0.9*q,a0[1]-3.0*q];bAng=0.03-0.1*q;fk=1;hOn=[bc,bAng];bhW=GR(bc)}
+      else if(t<198){const q=E(ramp(168,198)),from=[top[0]+0.4,top[1]-2.75];bc=arcP(from,[SIT[0]+0.6,SIT[1]-4],q,7);bAng=-0.07+0.13*q-0.05*Math.sin(q*Math.PI);fk=1;hOn=[bc,bAng];bhW=GR(bc)}
+      else if(t<210){const q=ramp(198,210),e=Eout(q),ov=Math.sin(q*Math.PI)*0.5;bc=[SIT[0]+0.6*(1-e),SIT[1]-4+4*e+ov*0];bAng=0.06*(1-e)-0.04*Math.sin(q*Math.PI);fk=1;hOn=[bc,bAng];bhW=GR(bc)}
+      else if(t<218){const q=ramp(210,218),tap=Math.max(0,Math.sin(q*Math.PI*2))*0.45,sk=0.4*Math.min(1,(t-210)/10);bc=[SIT[0],SIT[1]+sk+tap*0.25];fk=1;hOn=[[SIT[0],SIT[1]+sk+tap*0.4],0];bhW=[GR(SIT)[0],GR(SIT)[1]+sk+tap*0.4]}
+      else if(t<226){const q=Ee(218,226);fk=1-q;hOn=[[SIT[0],SIT[1]+0.32-1.2*q],0];bhW=[GR(SIT)[0],GR(SIT)[1]-0.9*q]}
+      else{const q=E(ramp(226,258));bhW=arcP([GR(SIT)[0],GR(SIT)[1]-0.9],BREST,q,4)}
+      P.bh=LF(bhW);P.bOver=false;P.bNoHand=!!hOn;P.bopen=(t>=134&&t<148)||(t>=226&&t<234);
+      /* massa: só onde a colher passou; o tijolo assentado aperta e ela aparece nas juntas */
+      const pr=t>=210?Math.min(1,(t-210)/10):0;
+      if(t>=80&&ST.max>ST.min){const mL=Math.max(sx,ST.min-0.6),mR=Math.min(sx+BW,ST.max+0.6),th=1.3-0.3*pr;rect(mL,sy-th,mR-mL,th+0.5,'#8e8270');rect(mL,sy-th,mR-mL,0.4,'#a89e8c')}
+      if(pr>0){const r=(0.35+0.45*pr)*(t>=222&&t<240?1-0.6*ramp(222,240):t>=240?0.4:1);ell(sx-0.2,sy-0.6,r,0.55,'#8e8270');ell(sx+BW+0.2,sy-0.6,r,0.55,'#8e8270')}
+      if(t>=218)brk(sx,sy-1.4+0.4*pr-BH);
+      for(let i=0;i<3;i++){if(i===2&&t>=148&&t<220)continue;if(i===2&&t>=220)continue;const c0=pileAt(i);brk(c0[0]-BW/2,c0[1]-BH/2)}
+      const a=drawA(P,undefined,AX,1);
+      if(bc&&!(t>=148&&t<154&&false)){ctx.save();ctx.translate(bc[0],bc[1]);ctx.rotate(bAng);brk(-BW/2,-BH/2);ctx.restore()}
+      if(hOn){/* mão por cima do tijolo, desenhada de um jeito simples e limpo (sem dedos soltos): o dorso deitado na face de cima e os dedos juntos dobrando pela face da frente, tudo num só contorno;
+         ao pegar, os dedos descem pela face da frente; ao soltar, sobem de volta para cima do tijolo */const c=hOn[0],SKc=a2c(o.skin,-0.04),SKd=a2c(o.skin,-0.22);ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(hOn[1]);
+        const y0=-BH/2,fh=0.5+2.0*fk,hand=()=>{ctx.beginPath();ctx.moveTo(-3.4,y0-0.7);ctx.quadraticCurveTo(-3.2,y0-2.0,-1.2,y0-2.0);ctx.lineTo(0.9,y0-1.8);ctx.quadraticCurveTo(2.4,y0-1.6,2.5,y0-0.2);ctx.lineTo(2.5,y0+fh-0.5);ctx.quadraticCurveTo(2.5,y0+fh+0.2,1.8,y0+fh+0.2);ctx.lineTo(-1.2,y0+fh+0.2);ctx.quadraticCurveTo(-1.9,y0+fh+0.2,-1.9,y0+fh-0.5);ctx.lineTo(-1.9,y0+0.1);ctx.quadraticCurveTo(-3.3,y0+0.1,-3.4,y0-0.7);ctx.closePath()};
+        ctx.lineJoin='round';ctx.strokeStyle='#2a1a10';ctx.lineWidth=0.9;hand();ctx.fillStyle=SKc;ctx.fill();ctx.stroke();
+        /* dobra dos nós dos dedos na quina do tijolo e as linhas entre os dedos, curtas e por dentro da mão */ctx.strokeStyle=SKd;ctx.lineWidth=0.4;ctx.beginPath();ctx.moveTo(-1.6,y0-0.25);ctx.quadraticCurveTo(0.4,y0-0.55,2.2,y0-0.25);ctx.stroke();
+        if(fh>1.2){for(const lx of [-0.75,0.3,1.35]){ctx.beginPath();ctx.moveTo(lx,y0+0.25);ctx.lineTo(lx,y0+fh-0.15);ctx.stroke()}}
+        ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-1.3,y0-1.45,1.3,0.32,0,0,7);ctx.fill();ctx.restore()}
+      /* cavalete baixo na frente dele, com a lata de massa e a pilha de tijolos */
       rect(AX-4,G-18,32,2.4,'#8a7058');rect(AX-4,G-18,32,0.7,'#a88a70');rect(AX-3,G-15.6,1.8,15.6,'#6a5848');rect(AX+24.6,G-15.6,1.8,15.6,'#6a5848');rect(AX-2,G-8,27,1.2,'#6a5848');
       rect(AX+4,G-25.4,10,7.4,'#6a6a72');rect(AX+4,G-25.4,10,1.4,'#8a8a92');ell(AX+9,G-24.6,4.4,1.1,'#8e8270');
-      if(mode!=='tr'){ctx.save();ctx.translate(T0[0],T0[1]);ctx.scale(S,S);ctx.rotate(A0);ctx.translate(-TIP[0],-TIP[1]);trowel(ctx);ctx.restore()}
       rect(AX+4,G-23.9,10,5.9,'#6a6a72');rect(AX+4,G-23.9,10,0.5,'#5a5a62');rect(AX+4.6,G-22.6,0.8,4,'#7a7a82');
     }
     if(k===3){/* a padeira, com os 12 princípios: a pá tem sempre o mesmo tamanho e passa pelas duas mãos; ela desce a pá num arco, dá dois passos até o forno,
