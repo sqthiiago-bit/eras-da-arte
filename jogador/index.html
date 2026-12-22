@@ -577,7 +577,7 @@ PH.splice(8,0,{name:'Neoclassicismo',tex:'stone',
  {q:'O Neoclassicismo valorizava…',o:['Linhas firmes, equilíbrio e temas heroicos','Pinceladas soltas e borradas','Manchas de cor sem forma','Objetos do supermercado'],e:'Era uma reação à leveza e aos enfeites do Rococó.'},
  {q:'Qual artista francês veio ao Brasil com a Missão Artística Francesa (1816) e desenhou o dia a dia do Rio de Janeiro?',o:['Jean-Baptiste Debret','Victor Meirelles','Almeida Júnior','Di Cavalcanti'],e:'O livro “Viagem Pitoresca e Histórica ao Brasil” mostra o cotidiano da época, inclusive a escravidão.'},
  {q:'Quem esculpiu “Psiquê reanimada pelo beijo do Amor”, em mármore branco?',o:['Antonio Canova','Michelangelo','Auguste Rodin','Aleijadinho'],e:'Canova foi o grande escultor neoclássico; a obra está no Museu do Louvre.'},
- {q:'Qual pintor neoclássico fez retratos famosos de Napoleão?',o:['Jacques-Louis David','Claude Monet','Salvador Dalí','Andy Warhol'],e:'Um deles é “Napoleão cruzando os Alpes” (1801).'},
+ {q:'Qual aluno de David pintou “A Grande Odalisca” (1814)?',o:['Jean-Auguste-Dominique Ingres','Claude Monet','Salvador Dalí','Andy Warhol'],e:'Ingres alongou as costas da figura de propósito, para deixar a linha mais elegante.'},
  {q:'Que escola de arte foi inaugurada no Rio de Janeiro em 1826, a partir da Missão Francesa?',o:['A Academia Imperial de Belas Artes','A Bienal de São Paulo','O MASP','A Semana de Arte Moderna'],e:'Ela ensinava o estilo neoclássico e formou pintores como Victor Meirelles e Pedro Américo.'}],
  npcs:[{k:'p',name:'Jacques-Louis David',o:{skin:'#f0d0b4',hair:'#4a3020',hs:'short',robe:'#2a3a6a',robe2:'#e8e4dc'},line:'Sou David! Para mim, a pintura deve ensinar coragem e virtude, com linhas firmes como as das estátuas antigas.'},
   {k:'p',name:'Jean-Baptiste Debret',at:0.84,o:{skin:'#efd2b8',hair:'#c8c0b0',hs:'short',robe:'#3a5a3a',robe2:'#e8e0c8'},line:'Sou Debret! Vivi quinze anos no Rio de Janeiro e desenhei as ruas, as festas e o trabalho das pessoas.'}],
@@ -601,7 +601,7 @@ PH.splice(13,0,{name:'Abstracionismo e Concretismo',tex:'cube',
  {q:'Quem é considerado um dos primeiros pintores abstratos e pintou “Composição VIII” (1923)?',o:['Wassily Kandinsky','Claude Monet','Gustave Courbet','Rembrandt'],e:'Kandinsky acreditava que cores e formas podiam emocionar sem mostrar objetos.'},
  {q:'A arte abstrata…',o:['Não tenta mostrar objetos reais; usa cores, linhas e formas','Copia fotografias','Mostra só retratos de reis','Só usa preto e branco'],e:'Ela fala diretamente com os olhos e as emoções.'},
  {q:'Piet Mondrian pintava…',o:['Linhas pretas retas e retângulos de cores primárias','Relógios derretendo','Girassóis','Latas de sopa'],e:'Ele chamou seu estilo de Neoplasticismo.'},
- {q:'Quais cores primárias Mondrian mais usava, junto com o branco e o preto?',o:['Vermelho, azul e amarelo','Rosa, verde e roxo','Marrom, cinza e laranja','Dourado, prata e bronze'],e:'Com poucas cores ele buscava equilíbrio e harmonia.'},
+ {q:'De qual movimento artístico holandês, criado em 1917, Mondrian participou?',o:['De Stijl','Rococó','Fauvismo','Arte Pop'],e:'“De Stijl” quer dizer “O Estilo”, em holandês. Era também o nome da revista do grupo.'},
  {q:'Que artista brasileiro criou os “Parangolés”, capas coloridas para vestir e dançar?',o:['Hélio Oiticica','Almeida Júnior','Victor Meirelles','Pedro Américo'],e:'Nos Parangolés (a partir de 1964), a cor ganha movimento no corpo de quem veste.'},
  {q:'O Concretismo brasileiro, nos anos 1950, valorizava…',o:['Formas geométricas, ordem e cálculo','Cenas da mitologia','Paisagens românticas','Retratos de nobres'],e:'O Grupo Ruptura, de São Paulo (1952), teve artistas como Waldemar Cordeiro.'},
  {q:'Kandinsky gostava de comparar a pintura com…',o:['A música','A culinária','O futebol','A astronomia'],e:'Ele dizia que as cores soavam como notas e chamava obras de “Composições” e “Improvisações”.'}],
@@ -750,7 +750,8 @@ function checkAtk(){if(state!=='play'||!p)return;const ms=Math.floor(eraPts()/MS
   else if(hearts<5){hearts++;float(p.x-40,p.y-40,'+1 vida pelos pontos!','#ff9a8a');[659,880].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle'),i*90))}
   else{drops+=5;float(p.x-40,p.y-40,'Vidas cheias: +5 gotas pelos pontos!','#9fe0ff')}}}try{unlocked=Math.min(PH.length-1,+localStorage.getItem('leo-unl')||0)}catch(e){}
 function saveRun(next){try{localStorage.setItem('leo-run',JSON.stringify({next,results,pages,solved,roomDone,met:[...met],spoke:[...spoke],allyMet:[...allyMet],beaten:[...beaten],score,drops,collected,hearts,rewardN,hintT,atkMax,artDone,artWon,atkGot:[...atkGot]}))}catch(e){}}
-function loadRun(){try{const R=JSON.parse(localStorage.getItem('leo-run')||'null');return R&&typeof R.next==='number'?R:null}catch(e){return null}}
+/* perguntas trocadas na versão 93: quem já tinha respondido a antiga mantém o acerto */var OLDQ={"Que técnica Warhol usava para repetir imagens rapidamente?": ["Que atriz de cinema Warhol repetiu em várias cores, em 1962?", "Marilyn Monroe"], "Qual é a marca registrada de Yayoi Kusama?": ["Que alimento Yayoi Kusama transforma em esculturas gigantes, cobertas de bolinhas?", "Abóbora"], "O que as “Salas do Infinito” de Kusama usam para parecer não ter fim?": ["Em que cidade dos Estados Unidos Kusama viveu e ficou conhecida nos anos 1960?", "Nova York"], "Que objeto aparece derretendo em A Persistência da Memória?": ["Que bichinhos aparecem em cima de um dos relógios de “A Persistência da Memória”?", "Formigas"], "De que país era Salvador Dalí?": ["Com qual estúdio de desenhos animados Dalí criou o curta “Destino”?", "Disney"], "Como Giotto pintou o teto da Capela Scrovegni?": ["O que contam as cenas pintadas por Giotto nas paredes da Capela Scrovegni?", "As vidas de Maria e de Jesus"], "Quem aparece em “Os Quebradores de Pedras”?": ["O que aconteceu com o quadro “Os Quebradores de Pedras”?", "Foi destruído na Segunda Guerra Mundial"], "Como se chamavam os lutadores que se apresentavam no Coliseu?": ["Quantas pessoas, mais ou menos, cabiam no Coliseu?", "50 mil"], "Para Kandinsky, as cores…": ["Em que país nasceu Kandinsky?", "Rússia"], "Quais cores primárias Mondrian mais usava, junto com o branco e o preto?": ["De qual movimento artístico holandês, criado em 1917, Mondrian participou?", "De Stijl"], "Qual movimento de Picasso e Braque mostra os objetos em pedaços, vistos de vários ângulos?": ["Qual movimento italiano, criado em 1909, celebrava a velocidade e as máquinas?", "Futurismo"], "Qual pintor neoclássico fez retratos famosos de Napoleão?": ["Qual aluno de David pintou “A Grande Odalisca” (1814)?", "Jean-Auguste-Dominique Ingres"]};
+function loadRun(){try{const R=JSON.parse(localStorage.getItem('leo-run')||'null');if(R&&Array.isArray(R.results))R.results.forEach(r=>{const m=OLDQ[r.q];if(m){r.q=m[0];r.a=m[1]}});return R&&typeof R.next==='number'?R:null}catch(e){return null}}
 let supOK=false;try{supOK=localStorage.getItem('leo-sup')==='1'}catch(e){}
 function clearRun(){supOK=false;try{localStorage.removeItem('leo-run');localStorage.removeItem('leo-sup')}catch(e){}}
 function unlockUpTo(n){n=Math.min(PH.length-1,n);if(n>unlocked){unlocked=n;try{localStorage.setItem('leo-unl',n)}catch(e){}}}
@@ -1058,7 +1059,7 @@ const ART=[
  boss:{n:'Lúcifer do Juízo Final',hp:8,w:84,h:108,mode:'walk',spd:0.6,pat:['lob'],shot:'flame',lines:['O FOGO DO JUÍZO FINAL!','SSSSS!','QUE CALOR!','VOU TE ENGOLIR!'],
   tip:'Lúcifer é forte demais para ser atingido. Pegue o anjo do afresco que aparece no ar: ele deixa Lúcifer tonto, e aí é a hora de atacar! Fuja das colunas de fogo que brotam do chão e pule o sopro de chamas.',fact:'Por volta de 1305, Giotto pintou o Juízo Final na parede de entrada da Capela Scrovegni. Embaixo, à direita, está Lúcifer: um gigante azul-escuro no meio do fogo, com serpentes saindo das orelhas. Na Idade Média, muita gente não sabia ler, e a Igreja usava pinturas assim para ensinar as histórias da fé e o medo do pecado.'},
  q:[{q:'Em que capela, na cidade de Pádua, Giotto pintou afrescos com um teto azul cheio de estrelas?',o:['Capela Scrovegni','Capela Sistina','Catedral de Notre-Dame','Mesquita Azul'],e:'Os afrescos, de por volta de 1305, contam a vida de Maria e de Jesus em dezenas de cenas.'},
-  {q:'Como Giotto pintou o teto da Capela Scrovegni?',o:['Azul, cheio de estrelas douradas','Vermelho, com nuvens brancas','Preto, com raios','Verde, com folhas'],e:'O teto parece um céu noturno. As figuras dos afrescos têm peso e emoção, algo novo na pintura da época.'},
+  {q:'O que contam as cenas pintadas por Giotto nas paredes da Capela Scrovegni?',o:['As vidas de Maria e de Jesus','As viagens de Marco Polo','As guerras de Roma','Os trabalhos de Hércules'],e:'As cenas ficam lado a lado, em faixas, quase como uma história em quadrinhos.'},
   {q:'Por que Giotto é tão importante para a história da arte?',o:['Pintou figuras com volume, peso e emoção, abrindo caminho para o Renascimento','Inventou a fotografia','Pintou as cavernas pré-históricas','Criou o Cubismo'],e:'Conta uma história antiga que, para mostrar seu talento ao papa, Giotto desenhou à mão livre um círculo perfeito: o famoso “O de Giotto”.'}]},
 {name:'Michelangelo e o Davi',short:'Mundo de Michelangelo',who:'Michelangelo Buonarroti',tex:'stone',
  pal:{top:'#ecebe6',fill:'#bdb8b0',line:'#9a948a',brick:'#d6d2ca',col:'#f2f0ea',colS:'#cfcac0',cap:'#ffffff'},
@@ -1097,8 +1098,8 @@ const ART=[
  mon:{s:'engrenagem',m:'formiga',b:'olho',sn:'Engrenagem de relógio',mn:'Formiga de Dalí',bn:'Olho surrealista'},
  boss:{n:'Relógio Gigante',hp:12,w:72,h:72,mode:'walk',spd:0.8,pat:['tele','rain','tele','jump'],shot:'drop',lines:['TIC-TAC!','O TEMPO DERRETE!','ESTOU ATRASADO!','TIC… TAAAC!'],
   tip:'O relógio some e cai do céu em cima de você: quando a sombra aparecer, saia de baixo! Depois, pule nele.',fact:'Dalí contou que teve a ideia dos relógios moles olhando um queijo camembert derretendo ao sol.'},
- q:[{q:'Que objeto aparece derretendo em A Persistência da Memória?',o:['Relógios','Sorvetes','Velas','Bonecos de neve'],e:'O quadro, de 1931, está no MoMA, em Nova York.'},
-  {q:'De que país era Salvador Dalí?',o:['Espanha','México','Itália','França'],e:'Dalí nasceu em 1904 em Figueres, na Catalunha, Espanha. Lá fica hoje o Teatro-Museu Dalí.'},
+ q:[{q:'Que bichinhos aparecem em cima de um dos relógios de “A Persistência da Memória”?',o:['Formigas','Abelhas','Borboletas','Caracóis'],e:'Dalí usava formigas em várias obras como símbolo do que se desfaz com o tempo. O quadro, de 1931, está no MoMA, em Nova York.'},
+  {q:'Com qual estúdio de desenhos animados Dalí criou o curta “Destino”?',o:['Disney','Pixar','DreamWorks','Hanna-Barbera'],e:'Dalí e Walt Disney começaram o filme em 1945, mas ele só foi terminado em 2003.'},
   {q:'Dalí disse que teve a ideia dos relógios moles olhando para…',o:['Um queijo camembert derretendo','Um rio congelado','Uma nuvem de chuva','Um vulcão'],e:'O queijo mole ao sol virou um dos quadros mais famosos do século XX.'}]},
 {name:'Tarsila: a Cuca e o Abaporu',short:'Mundo de Tarsila',who:'Tarsila do Amaral',tex:'grass',
  pal:{top:'#3f9a5c',fill:'#e8988e',line:'#c97a72',brick:'#f2c230',col:'#6ab0d8',colS:'#3a80b0',cap:'#f2c230'},
@@ -1117,9 +1118,9 @@ const ART=[
  mon:{s:'spray',m:'drone',b:'robo',sn:'Lata de tinta de bolinhas',mn:'Espelho flutuante',bn:'Robô de bolinhas'},
  boss:{n:'Abóbora Gigante',hp:14,w:84,h:76,mode:'walk',spd:1,pat:['jump','charge','rain','jump','spawn'],shot:'dot',lines:['BOLINHAS!','INFINITO!','PULA, PULA!','SOU UMA ABÓBORA!'],
   tip:'A abóbora quica e rola. Pule as ondas, desvie das bolinhas que caem e pule nela quando parar!',fact:'Kusama faz abóboras com bolinhas desde a juventude. Uma delas fica num píer da ilha de Naoshima, no Japão.'},
- q:[{q:'Qual é a marca registrada de Yayoi Kusama?',o:['As bolinhas','Os relógios moles','Os girassóis','As latas de sopa'],e:'Ela chama a repetição de bolinhas de “obliteração”: tudo some no meio delas.'},
+ q:[{q:'Que alimento Yayoi Kusama transforma em esculturas gigantes, cobertas de bolinhas?',o:['Abóbora','Cenoura','Milho','Berinjela'],e:'A abóbora amarela de bolinhas pretas da ilha de Naoshima, no Japão, é uma das mais famosas.'},
   {q:'De que país é Yayoi Kusama?',o:['Japão','Brasil','Itália','Estados Unidos'],e:'Ela nasceu em Matsumoto, no Japão, e morou muitos anos em Nova York.'},
-  {q:'O que as “Salas do Infinito” de Kusama usam para parecer não ter fim?',o:['Espelhos e luzes','Areia e água','Só paredes pretas','Fotografias antigas'],e:'Os espelhos repetem as luzes sem parar, como se a sala fosse infinita.'}]}];
+  {q:'Em que cidade dos Estados Unidos Kusama viveu e ficou conhecida nos anos 1960?',o:['Nova York','Las Vegas','Miami','Chicago'],e:'Ela se mudou para Nova York em 1958 e voltou para o Japão nos anos 1970.'}]}];
 ART.splice(3,0,{name:'O Coliseu de Roma',short:'Mundo do Coliseu',who:'os arquitetos romanos',tex:'greek',
  pal:{top:'#e8cfa8',fill:'#c09060',line:'#9a6a40',brick:'#d6b080',col:'#efe0c8',colS:'#c9a882',cap:'#fff0d8'},
  intro:'O Coliseu, em Roma, foi inaugurado no ano 80. Tinha cerca de 80 entradas, lugar para uns 50 mil espectadores e um toldo gigante, o velário, para fazer sombra. Ali aconteciam lutas de gladiadores e caçadas com animais selvagens.',
@@ -1130,7 +1131,7 @@ ART.splice(3,0,{name:'O Coliseu de Roma',short:'Mundo do Coliseu',who:'os arquit
   fact:'Os gladiadores eram lutadores treinados em escolas especiais. Muitos eram escravizados ou prisioneiros, mas os mais famosos eram tratados como celebridades. Os romanos também trouxeram animais selvagens, como tigres, leões e ursos, para os espetáculos.'},
  q:[{q:'Em que ano o Coliseu foi inaugurado?',o:['No ano 80','No ano 1500','No ano 1922','No ano 3000 a.C.'],e:'Foi inaugurado pelo imperador Tito, com 100 dias de jogos.'},
   {q:'Como se chamava o toldo gigante que fazia sombra no Coliseu?',o:['Velário','Vitral','Mosaico','Afresco'],e:'Marinheiros manobravam o velário com cordas e mastros no alto do anfiteatro.'},
-  {q:'Como se chamavam os lutadores que se apresentavam no Coliseu?',o:['Gladiadores','Samurais','Cavaleiros medievais','Faraós'],e:'O nome vem de “gladius”, a espada curta romana.'}]});
+  {q:'Quantas pessoas, mais ou menos, cabiam no Coliseu?',o:['50 mil','500','5 mil','1 milhão'],e:'É público de estádio de futebol! As pessoas entravam por cerca de 80 arcos numerados.'}]});
 ART.splice(7,0,{name:'O Colosso de Goya',short:'Mundo de Goya',who:'Francisco de Goya',tex:'stone',
  pal:{top:'#8a7a60',fill:'#5a4a38',line:'#3a3024',brick:'#6a5a44',col:'#a8987a',colS:'#7a6a52',cap:'#c8b890'},
  intro:'Francisco de Goya (1746–1828) foi um grande pintor espanhol, entre o fim do Barroco e o Romantismo. O quadro O Colosso mostra um gigante surgindo entre as nuvens enquanto o povo foge assustado. Ele é atribuído a Goya, mas alguns estudiosos acham que foi feito por um seguidor dele.',
@@ -1172,7 +1173,7 @@ ART.splice(10,0,{name:'Os Quebradores de Pedras',short:'Mundo de Courbet',who:'G
  boss:{n:'Quebrador de Pedras',hp:8,w:84,h:104,mode:'walk',spd:0.5,pat:['lob'],shot:'rock',lines:['TRABALHO DURO!','PÁ!','PEDRA DURA!','SEM DESCANSO!'],
   tip:'O Quebrador se protege com a marreta. Quando ele bate com força no chão, uma onda de pedras corre pelo chão: pule! Logo depois a marreta fica presa por um tempo: é a hora de acertá-lo. Ele também atira pedras, manda um pedregulho rolando pelo chão (pule por cima) e faz chover cascalho do céu.',
   fact:'Courbet expôs o quadro no Salão de Paris de 1850. Ele queria mostrar a dureza do trabalho de verdade.'},
- q:[{q:'Quem aparece em “Os Quebradores de Pedras”?',o:['Um velho e um menino trabalhando','Um rei e uma rainha','Três anjos','Um palhaço'],e:'Os dois estão de costas ou com o rosto escondido, como se fossem qualquer trabalhador.'},
+ q:[{q:'O que aconteceu com o quadro “Os Quebradores de Pedras”?',o:['Foi destruído na Segunda Guerra Mundial','Está no Museu do Louvre','Foi levado para o Brasil','Nunca foi terminado'],e:'Ele se perdeu em 1945, perto de Dresden, na Alemanha. Hoje só o conhecemos por fotografias e estudos.'},
   {q:'Por que o quadro chocou o público em 1850?',o:['Mostrava trabalhadores pobres num quadro enorme','Era todo azul','Era uma escultura','Não tinha nada pintado'],e:'Quadros grandes eram reservados a temas históricos e religiosos.'},
   {q:'Courbet também pintou “Bom dia, senhor Courbet” (1854). Nele, o pintor aparece…',o:['Encontrando amigos numa estrada','Voando num balão','Dentro de uma igreja','Num navio'],e:'Ele aparece com a mochila nas costas, como um viajante a pé.'}]});
 ART.splice(13,0,{name:'Composição VIII',short:'Mundo de Kandinsky',who:'Wassily Kandinsky',tex:'cube',
@@ -1185,7 +1186,7 @@ ART.splice(13,0,{name:'Composição VIII',short:'Mundo de Kandinsky',who:'Wassil
   fact:'Composição VIII (1923) está no Museu Guggenheim, em Nova York.'},
  q:[{q:'O que aparece em “Composição VIII”, de Kandinsky?',o:['Círculos, triângulos e linhas','Uma paisagem com vacas','O retrato de um rei','Uma batalha'],e:'Não há objetos reconhecíveis: só formas e cores em equilíbrio.'},
   {q:'Kandinsky deu aulas em qual famosa escola de arte e design da Alemanha?',o:['Bauhaus','Academia Imperial','Escola de Atenas','Sorbonne'],e:'A Bauhaus (1919–1933) misturava arte, arquitetura e design.'},
-  {q:'Para Kandinsky, as cores…',o:['Provocavam emoções como sons','Não tinham importância','Deviam copiar a natureza','Eram só decoração'],e:'Ele escreveu o livro “Do Espiritual na Arte” (1911).'}]});
+  {q:'Em que país nasceu Kandinsky?',o:['Rússia','Brasil','Inglaterra','Japão'],e:'Ele nasceu em Moscou, em 1866, e depois viveu na Alemanha e na França.'}]});
 ART.splice(15,0,{name:'Garrafas Verdes de Coca-Cola',short:'Mundo de Warhol',who:'Andy Warhol',tex:'popart',
  pal:{top:'#f2c80a',fill:'#2a8a5a',line:'#1a1a1a',brick:'#e02a2a',col:'#ffffff',colS:'#e8e8e8',cap:'#1a1a1a'},
  intro:'Andy Warhol (1928–1987) pintava coisas do dia a dia como se fossem produtos de fábrica. Em “Garrafas Verdes de Coca-Cola” (1962), ele repetiu a mesma garrafa em fileiras e mais fileiras, como numa prateleira de supermercado. Para ele, uma Coca era igual para todo mundo, do presidente a qualquer pessoa.',
@@ -1195,7 +1196,7 @@ ART.splice(15,0,{name:'Garrafas Verdes de Coca-Cola',short:'Mundo de Warhol',who
   tip:'A garrafa joga tampinhas e espirra jatos de refrigerante. Enquanto está tampada, a tinta não entra! Quando ela começar a sacudir, prepare-se: a tampa estoura e a garrafa fica aberta por um tempo. Aí é a hora de acertar!',
   fact:'“Garrafas Verdes de Coca-Cola” (1962) está no Whitney Museum, em Nova York. Warhol escreveu que uma Coca é sempre a mesma, seja para o presidente, seja para você.'},
  q:[{q:'O que Andy Warhol fez em “Garrafas Verdes de Coca-Cola” (1962)?',o:['Repetiu a mesma garrafa em fileiras','Pintou uma única garrafa quebrada','Esculpiu uma garrafa de mármore','Fotografou uma fábrica'],e:'A repetição lembra a produção em massa: todas as garrafas são iguais.'},
-  {q:'Que técnica Warhol usava para repetir imagens rapidamente?',o:['Serigrafia (silk-screen)','Afresco','Mosaico','Vitral'],e:'Na serigrafia, a tinta passa por uma tela com o desenho e a imagem pode ser impressa muitas vezes.'},
+  {q:'Que atriz de cinema Warhol repetiu em várias cores, em 1962?',o:['Marilyn Monroe','Frida Kahlo','Mona Lisa','Cleópatra'],e:'O “Díptico Marilyn” (1962) repete o rosto dela 50 vezes: metade em cores, metade em preto e branco.'},
   {q:'Por que Warhol achava a Coca-Cola um bom tema?',o:['Porque era igual para todo mundo, rico ou pobre','Porque era um remédio','Porque só reis podiam beber','Porque era rara e cara'],e:'Ele via nos produtos de massa algo que todos compartilhavam.'}]});
 let art=null,artDone=PH.map(()=>false),artWon=PH.map(()=>false),artStart={},artBuild=false,prepSeen=false;
 const MGMON={s:'querubim',m:'soldado',b:'diabovoador',sn:'Anjinho da talha dourada',mn:'Soldado romano dos Passos',bn:'Capetinha barroco'};let monOver=null;
@@ -4211,6 +4212,22 @@ function pickPowSmart(){const L=powPool(),Lk=powLook();let best=null,bs=-1;const
   else L.forEach((k,i)=>{let sc=powScore(k,Lk);if(k===powLast)sc-=2;sc+=((powI+i)%L.length)*0.01;if(sc>bs){bs=sc;best=k}});
   if(!best)best=L[0];const sc=powScore(best,Lk);powGot.add(best);powLast=best;powI++;return {k:best,sc}}
 function pickPow(){return pickPowSmart().k}
+/* recompensa pela necessidade: olha as vidas, a tinta, o poder que ele já tem e o caminho à frente */
+function pickGift(){const got=new Set(powGot),last=powLast,PK=pickPowSmart(),sc=PK.sc,back=g=>{powGot=got;powLast=last;return g},help=()=>back(hearts<5?{t:'vida'}:{t:'gotas'});
+  if(hearts<=1)return back({t:'vida'});
+  if(PK.k==='pincel'&&sc<6&&drops>=60&&hearts<5)return help();/* já tem tinta de sobra */
+  const c=p.pw&&p.pw.t>240?p.pw:null;if(c&&c.k!==PK.k&&(c.cx>0||c.inf||powScore(c.k,powLook())>=sc))return help();/* não troca um poder que ainda está ajudando */
+  if(sc<1)return help();return {t:'pow',k:PK.k,sc}}
+function bestPow(){const Lk=powLook();let b=null,s=-1;powPool().forEach(k=>{const q=PAINT[k]&&k!=='pincel'&&!atkOn(k)?-1:powScore(k,Lk);if(q>s){s=q;b=k}});return {k:b,sc:s}}
+/* o que o personagem oferece agora: sempre algo que serve, e o balão diz exatamente o que ele vai dar */
+function npcGift(n){const A=NACT[n.s.name]||['life','Ganhar +1 vida'],a=A[0],alt=()=>hearts<5?['life','Ganhar +1 vida']:['gotas:20','Receber 20 gotas de tinta'];
+  if(a==='life')return hearts<5?A:alt();
+  if(a==='clear')return W.ens.some(e=>!e.dead&&Math.abs(e.x-p.x)<VW*0.8)?A:alt();
+  if(a==='map')return roomDone[ph]||!W.tubes.some(t=>t.kind==='in'&&!t.used)?alt():A;
+  if(a.startsWith('pow:')){const k=a.slice(4),lock=PAINT[k]&&k!=='pincel'?!atkOn(k):LADDER.indexOf(k)>ph,s=lock?-1:powScore(k,powLook());if(s>=2)return A;const B=bestPow();if(B.sc>=1&&B.sc>s)return ['pow:'+B.k,'Ganhar: '+POWS[B.k].n];return s>=1?A:alt()}
+  return A}
+/* prêmio do Códice: o tempo só começa a contar quando aparece o primeiro vilão (espera no máximo 40 segundos) */
+function pwWait(){const w=p.pw;if(!w.cx)return false;if(bossOn||W.ens.some(e=>!e.dead&&!e.qhide&&Math.abs(e.x-p.x)<VW*0.55)){w.cx=0;return false}w.cx--;return true}
 let beaten=new Set();
 function mkEnemy(tx,sz,fy,ft){let M=monOf();if(mbuild==='main'&&PH[ph]&&PH[ph].name==='Vanguardas Modernas'&&fy===undefined&&!monOver){const V=vgMonAt(tx);if(V)M=V}
   if(fy!==undefined){const t=ft||M.f||'carpa',s=SWIM[t];return {x:tx*T,y:fy*T,x0:tx*T,y0:fy*T,w:s[0],h:s[1],vx:0,vy:0,dir:-1,dead:0,act:false,sz:0,big:false,hp:1,hurt:0,t,name:FNAME[t]||'Peixe',mode:'swim',hop:0}}
@@ -4662,8 +4679,8 @@ function safeSupported(L){if(!W||W.inv)return true;const tx0=Math.floor((L.x+2)/
 function safeSpot(x0){/* procura chão firme mais perto, de preferência para trás */const c0=Math.floor(x0/T);for(let d=0;d<(W.len||200);d++){for(const tx of [c0-d,c0+d]){if(tx<0||tx>=(W.len||200))continue;for(let ty=2;ty<ROWS;ty++){const tt=tile(tx,ty);if(solid(tt)&&tt!==16&&!solid(tile(tx,ty-1))&&!solid(tile(tx,ty-2))&&tile(tx,ty-1)!==7)return {x:tx*T+T/2-8,y:ty*T-30}}}}return {x:2*T,y:10*T-30}}
 function respawn(){p.spr=0;p.sprT=0;p.ckd=0;p.prn=0;if(p.crouch){p.crouch=false;p.h=30}{/* renasce só em lugar seguro: em cima da plataforma onde estava (onde ela estiver agora) ou no chão firme mais perto */const pl=lastSafe.pl;if(pl&&pl.st!==2&&pl.k!=='fall'&&W.plats.indexOf(pl)>=0)lastSafe={x:pl.x+pl.w/2-8,y:pl.y-40,pl};else if(!safeSupported(lastSafe))lastSafe=safeSpot(lastSafe.x)}p.x=lastSafe.x;p.y=lastSafe.y-4;p.vx=0;p.vy=0;p.on=null;if(!W.inv&&!lastSafe.pl){const ry=Math.floor((lastSafe.y+34)/T);for(let k=0;k<6;k++){const l=solid(tile(Math.floor((p.x+2)/T),ry)),r=solid(tile(Math.floor((p.x+p.w-2)/T),ry));if(l&&r)break;p.x+=(l?-1:r?1:-1)*T*0.5}}
   if(W.room&&W.sky&&!(p.pw&&(p.pw.k==='heli'||p.pw.k==='orni'))){const R=ROOMS[ph];if(R.item)p.pw={k:R.item,t:POWS[R.item].t*60}}}
-function npcAct(n){const [a]=NACT[n.s.name]||['life'],nm=n.s.name;spoke.add(nm);score+=100;[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.1,'triangle'),i*70));
-  if(a.startsWith('pow:')){let k=a.slice(4);if(PAINT[k]&&k!=='pincel'&&!(ph>0&&atkOn(k))){float(p.x-70,p.y-44,nm+': esse poder ainda não foi liberado. Tome o pincel!','#c9c0de');k='pincel'}else if(LADDER.indexOf(k)>ph){hearts=Math.min(5,hearts+1);float(p.x-70,p.y-44,nm+': esse poder chega numa era futura. Tome +1 vida!','#c9c0de');return}givePow(k)}
+function npcAct(n){const [a]=n.gift||npcGift(n),nm=n.s.name;spoke.add(nm);score+=100;[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.1,'triangle'),i*70));
+  if(a.startsWith('pow:'))givePow(a.slice(4));
   else if(a==='life'){hearts=Math.min(5,hearts+1);float(p.x-30,p.y-30,nm+': +1 vida!','#ff9a8a')}
   else if(a==='hint'){hintT++;float(p.x-70,p.y-30,nm+': na próxima moldura, uma resposta errada some!','#9fe0ff')}
   else if(a==='map'){W.mapT=1500;float(p.x-60,p.y-30,nm+' mostrou o caminho do livro secreto!','#9fe0ff')}
@@ -4863,7 +4880,7 @@ function update(){
   if(hit&&!W.inv){const [tx,ty]=hit,c=W.grid[ty][tx];
     if(c===3||c===2||c===14){bumps.push({tx,ty,t:10});beep(c===2?150:660,.08)}
     W.ens.forEach(e=>{if(!e.dead&&e.mode!=='fly'&&e.mode!=='swim'&&Math.abs(e.x+e.w/2-(tx*T+T/2))<T+e.w/2-6&&Math.abs(e.y+e.h-ty*T)<4){e.hp--;if(e.hp<=0)kill(e,PTS[e.sz]);else{e.hurt=40;e.vy=-5}}});
-    if(c===14){W.grid[ty][tx]=4;const k=pickPow();W.items.push({kind:'pw',k,x:tx*T+T/2,y:ty*T-14,t:false,rise:16});beep(523,.1);setTimeout(()=>beep(784,.15),90)}
+    if(c===14){W.grid[ty][tx]=4;const G=W.room?{t:'pow',k:pickPow()}:pickGift(),k=G.k;W.items.push({kind:G.t==='pow'?'pw':G.t,k,x:tx*T+T/2,y:ty*T-14,t:false,rise:16});beep(523,.1);setTimeout(()=>beep(784,.15),90)}
     if(c===3){if(W.qz&&W.qz.ans<0){float(tx*T-60,ty*T-20,'Responda primeiro a pergunta que está aberta!','#f6d27a')}else{W.grid[ty][tx]=4;openQuiz(tx*T,ty*T)}}}
   if(state!=='play')return;
   if(keys.down){const tb=onTubeTop();if(tb){enterTube(tb);return}}
@@ -4871,7 +4888,7 @@ function update(){
   if(p.ground&&Math.abs(p.vx)>0.3)p.walk+=Math.abs(p.vx)*0.055;else p.walk=0;
   if(p.inv>0)p.inv--;
   if(p.vit>0){p.vit--;if(p.vit===0||!bossOn){p.vit=0;float(p.x-50,p.y-30,'O Homem Vitruviano voltou a ser Leonardo','#f4e6c0')}}
-  updInv2();powSndTick();cpTick();if(tornados.length)updTornados();if(p.pw){if(!PROFV||!p.pw.inf)p.pw.t--;if(p.pw.t<=0){float(p.x,p.y-10,POWS[p.pw.k].n+' acabou','#f6d27a');if(p.pw.k==='estrela')setMusic(W.room?'room':bossOn?'boss':W.art?'art':'main');p.pw=null}}
+  updInv2();powSndTick();cpTick();if(tornados.length)updTornados();if(p.pw){if((!PROFV||!p.pw.inf)&&!pwWait())p.pw.t--;if(p.pw.t<=0){float(p.x,p.y-10,POWS[p.pw.k].n+' acabou','#f6d27a');if(p.pw.k==='estrela')setMusic(W.room?'room':bossOn?'boss':W.art?'art':'main');p.pw=null}}
   if(W.seas)for(const S of W.seas){
     if(!profHeli&&cx>S.x0&&cx<S.x1&&p.y+p.h>10*T+14){for(let k=0;k<14;k++)splats.push({x:cx,y:10*T+10,vx:(Math.random()-.5)*5,vy:-2-Math.random()*4,t:30,c:'#9fc8d8'});beep(180,.3,'sawtooth',80);hurt(true);if(state==='play'){respawn();p.x=S.x0-2*T;p.y=10*T-34;lastSafe={x:p.x,y:10*T-30}}break}
     const near=cx>S.x0-6*T&&cx<S.x1+6*T;if(!near)continue;
@@ -4957,13 +4974,15 @@ function update(){
     if(!it.t&&!(it.rise>0)&&Math.abs(it.x-(p.x+p.w/2))<18&&Math.abs(it.y-(p.y+p.h/2))<28){it.t=true;
     if(it.kind==='page'){score+=300;const n=W.items.filter(i=>i.kind==='page'&&i.t).length;float(it.x-20,it.y-14,'Página do Códice '+n+'/3','#f6d27a');beep(784,.1,'triangle');setTimeout(()=>beep(1175,.18,'triangle'),90)}
     else if(it.kind==='pw')givePow(it.k);
+    else if(it.kind==='vida'&&hearts<5){hearts++;float(p.x,p.y-10,'+1 coração','#ff8a8a');beep(784,.15,'triangle',1175)}
+    else if(it.kind==='vida'||it.kind==='gotas'){drops+=10;padSync(true);float(p.x-30,p.y-20,'+10 gotas de tinta!','#9fe0ff');beep(988,.12,'triangle',1500)}
     else if(it.kind==='luz')pickLuz()}});
   W.allies.forEach(a=>{if(a.plat){a.x=a.plat.x+a.plat.w/2-10;a.y=a.plat.y-30}
     if(!a.used&&Math.abs(a.x-p.x)<42&&Math.abs(a.y-p.y)<56){a.used=true;score+=300;[659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle'),i*80));
       allyMet.add(ALLY[a.k].name);if(a.k==='monet'){let n=0;W.ens.forEach(e=>{if(!e.dead&&Math.abs(e.x-p.x)<VW*0.9){e.dead=1;score+=PTS[e.sz];n++}});float(p.x-80,p.y-40,'Monet pintou '+n+' vilões como ninfeias!','#9fe0ff')}
       else if(a.k==='morisot')givePow('estrela');
-      else{hearts=Math.min(5,hearts+2);float(p.x-40,p.y-40,'Renoir: +2 vidas!','#ff9a8a')}}});
-  W.npcs.forEach(n=>{const near=Math.abs(n.x-p.x)<46&&Math.abs(n.y-p.y)<80;n.near=near;if(Math.abs(n.x-p.x)<90&&!n.used)n.bt=420;else if(n.bt>0)n.bt=n.used?0:n.bt-1;if(near&&dp&&!n.used){n.used=true;npcAct(n)}});
+      else if(hearts>=5){drops+=20;padSync(true);float(p.x-40,p.y-40,'Renoir: +20 gotas de tinta!','#9fe0ff')}else{const m=Math.min(2,5-hearts);hearts+=m;float(p.x-40,p.y-40,'Renoir: +'+m+(m>1?' vidas!':' vida!'),'#ff9a8a')}}});
+  W.npcs.forEach(n=>{const near=Math.abs(n.x-p.x)<46&&Math.abs(n.y-p.y)<80;n.near=near;if(!n.used&&Math.abs(n.x-p.x)<VW&&(!n.gift||(frame%20===0&&!dp)))n.gift=npcGift(n);if(Math.abs(n.x-p.x)<90&&!n.used)n.bt=420;else if(n.bt>0)n.bt=n.used?0:n.bt-1;if(near&&dp&&!n.used){n.used=true;npcAct(n)}});
   W.winds.forEach(w=>{const dx=p.x+p.w/2-w.x,dy=p.y+p.h/2-w.y;if(dx*dx+dy*dy<w.r*w.r){p.vx+=w.fx;p.vy=Math.max(-6,p.vy+w.fy)}});
   W.lasers.forEach(l=>{const c=(frame+l.ph0)%l.per;l.on=c<l.per*0.55;l.warn=!l.on&&c>l.per-30;if(l.on&&Math.abs(p.x+p.w/2-l.x)<7&&!(p.pw&&(p.pw.k==='estrela'||p.pw.k==='tanque')))hurt()});
   if(W.chaser){const C=W.chaser;if(!C.on&&p.x>5*T){C.on=true;beep(110,.5,'sawtooth',60);float(p.x-40,p.y-40,'A onça acordou! Corra!','#ff9a8a')}
@@ -5009,7 +5028,7 @@ function finishRoom(timeout){
 function backToMain(){
   hide();W=main;setMusic('main');const back=main.tubes.find(t=>t.kind==='in'&&t.used),out=back||main.tubes.find(t=>t.kind==='out');if(back)back.open=true;
   resetPlayer(out.x*T+(2*T-16)/2,out.top*T);p.pw=null;balls=[];cam=Math.max(0,Math.min(W.len*T-VW,p.x-VW*0.38));lastSafe={x:p.x+40,y:10*T-30};bumps=[];
-  state='play';p.y=out.top*T-p.h;anim={k:'bout',t:0,tb:out,base:out.top*T-p.h,then:()=>{if(back)back.open=false;if(tankNext){tankNext=false;const k=codexPrize(ph);givePow(k);shake=10;showPrizeCard(k)}}};beep(300,.35,'square',700)}
+  state='play';p.y=out.top*T-p.h;anim={k:'bout',t:0,tb:out,base:out.top*T-p.h,then:()=>{if(back)back.open=false;if(tankNext){tankNext=false;const k=codexPrize(ph);givePow(k);p.pw.cx=2400;shake=10;showPrizeCard(k)}}};beep(300,.35,'square',700)}
 let tankNext=false;
 
 /* ================= DESENHO ================= */
@@ -8236,12 +8255,16 @@ function drawInv(k,x,y){
     ctx.beginPath();ctx.ellipse(0,0,11*Math.abs(s)+2,4,0,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(0,-5,8*Math.abs(s)+2,3,0,0,7);ctx.fill();ctx.stroke();rect(-1,-9,2,16,'#7a4a22');ctx.restore()}
   else if(k==='orni'){const t=frame*0.15;ctx.save();ctx.translate(x,y);birdWing(-1,0,t,true,false,0.36);ctx.scale(-1,1);birdWing(-1,0,t,true,false,0.36);ctx.restore();rect(x-1.5,y-3,3,7,'#5a3418');circ(x,y-3,1.4,'#c9a24a')}
   else{rect(x-11,y-5,22,9,'#9a6a3c');rect(x-11,y-5,22,2,'#c99a62');circ(x-7,y+5,4,'#4a2c18');circ(x+7,y+5,4,'#4a2c18');rect(x-2,y-9,4,4,'#7a4a22')}}
+function drawGift(it,x,y){const q=Math.sin(frame*.12)*0.07;ctx.save();ctx.translate(x,y);ctx.scale(1+q,1-q);ctx.lineWidth=1.3;ctx.strokeStyle='#22183a';ctx.lineJoin='round';
+  if(it.kind==='vida'){const g=ctx.createRadialGradient(-3,-4,1,0,0,12);g.addColorStop(0,'#ffb0a0');g.addColorStop(.4,'#e8402e');g.addColorStop(1,'#a01a1c');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,9);ctx.bezierCurveTo(-14,-1,-9,-11,-4,-9);ctx.quadraticCurveTo(-1,-8.5,0,-5.5);ctx.quadraticCurveTo(1,-8.5,4,-9);ctx.bezierCurveTo(9,-11,14,-1,0,9);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffffb0';ctx.beginPath();ctx.ellipse(-4.4,-5,1.9,1.2,-.6,0,7);ctx.fill()}
+  else [[-6,3,.72,'#e2523a'],[6,3,.72,'#f2c230'],[0,-1,1,'#3a6fd8']].forEach(([a,b,s,c])=>{ctx.save();ctx.translate(a,b);ctx.scale(s,s);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,-9);ctx.bezierCurveTo(2,-4,6,-1,6,3);ctx.bezierCurveTo(6,10,-6,10,-6,3);ctx.bezierCurveTo(-6,-1,-2,-4,0,-9);ctx.fill();ctx.stroke();ctx.fillStyle='#ffffffa0';ctx.beginPath();ctx.ellipse(-2.4,2.6,1.2,2,.3,0,7);ctx.fill();ctx.restore()});ctx.restore()}
 function drawItems(){
   W.items.forEach(it=>{if(it.t)return;const x=it.x-cam,y=it.y+Math.sin(frame*.07+it.x)*3;if(x<-20||x>VW+20)return;
     const rg=ctx.createRadialGradient(x,y,2,x,y,20);rg.addColorStop(0,'#ffe9a088');rg.addColorStop(1,'#0000');ctx.fillStyle=rg;ctx.fillRect(x-20,y-20,40,40);
     if(it.kind==='luz'){const g=ctx.createRadialGradient(x,y-10,4,x,y-10,60);g.addColorStop(0,'#ffe9a0cc');g.addColorStop(1,'#ffe9a000');ctx.fillStyle=g;ctx.fillRect(x-60,y-70,120,120);
       rect(x-3,y-8,6,26,'#6a4a2a');rect(x-6,y-10,12,5,'#c9a24a');ell(x,y-18,8+Math.sin(frame*.4),13,'#ff7a1a');ell(x,y-15,5,8,'#ffe08a');ctx.fillStyle='#fff6c0';ctx.font='800 10px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('TOCHA DE CARAVAGGIO',x,y-38);return}
     if(it.kind==='page'){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(frame*.05+it.i)*0.15);rect(-7,-9,14,18,'#efe2c4');rect(-7,-9,14,2,'#d4c194');ctx.fillStyle='#7a5a32';for(let l=0;l<4;l++)ctx.fillRect(-5,-5+l*3,10-(l%2)*3,1);ctx.strokeStyle='#7a5a32';ctx.beginPath();ctx.arc(1,6,2.5,0,7);ctx.stroke();ctx.restore()}
+    else if(it.kind==='vida'||it.kind==='gotas')drawGift(it,x,y);
     else if(it.kind==='pw'){if(it.ped){rect(x-10,10*T-8,20,8,'#d8cbb0');rect(x-12,10*T-10,24,3,'#efe2c4')}drawPowIcon(it.k,x,y);if(W.room){ctx.fillStyle='#f6d27a';ctx.font='700 8px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('PEGUE!',x,y-16+Math.sin(frame*.15)*2)}}
     else{rect(x-10,10*T-8,20,8,'#d8cbb0');rect(x-12,10*T-10,24,3,'#efe2c4');ctx.fillStyle='#f6d27a';ctx.font='700 8px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('PEGUE!',x,y-18+Math.sin(frame*.15)*2);drawInv(INVS[ph%3],x,y)}})}
 const tri=(a,b,c,d,e,f,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.fill()};
@@ -10419,7 +10442,7 @@ function drawStatue(k,x,b){ctx.save();ctx.lineJoin='round';ctx.lineCap='round';c
 function drawNPC(n,nb){const x=n.x-cam,y=n.y,s=n.s;if(x<-60||x>VW+60)return;const face=nb?(n.face||-1):p.x<n.x?-1:1,b=10*T;
   if(s.k==='p')person(s.o,x,y,face,n.walk);
   else drawStatue(s.k,x,b);
-  if(!nb&&(Math.abs(n.x-p.x)<70||n.bt>0)){const A=NACT[s.name];bubble(x+10,s.k==='p'?y-8:b-56,s.name,s.line+' '+['O mundo precisa de arte!','Não deixe a arte morrer, Leonardo!','Salve o mundo: ele precisa de arte!'][s.name.length%3],0,A?(n.used?'Obrigado pela visita!':'▼ '+A[1]):'')}
+  if(!nb&&(Math.abs(n.x-p.x)<70||n.bt>0)){const A=NACT[s.name];bubble(x+10,s.k==='p'?y-8:b-56,s.name,s.line+' '+['O mundo precisa de arte!','Não deixe a arte morrer, Leonardo!','Salve o mundo: ele precisa de arte!'][s.name.length%3],0,A?(n.used?'Obrigado pela visita!':'▼ '+(n.gift||A)[1]):'')}
   if(!nb&&!n.used&&NACT[s.name]){ctx.fillStyle='#9fe0ff';ctx.font='800 12px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText('!',x+10,(s.k==='p'?y-4:b-54)+Math.sin(frame*.15)*2)}}
 function wrap(t,max){const ws=t.split(' '),out=[];let l='';ws.forEach(w=>{const tt=l?l+' '+w:w;if(ctx.measureText(tt).width>max&&l){out.push(l);l=w}else l=tt});if(l)out.push(l);return out}
 let BUBQ=null;function bubble(cx,by,name,txt,_,extra){if(BUBQ){BUBQ.push([cx,by,name,txt,_,extra]);return}
@@ -11493,7 +11516,7 @@ const QX={
  {q:'Em que século o Realismo surgiu na França?',o:['Século XIX','Século XV','Século XXI','Século X'],e:'Ele surgiu por volta de 1850, mostrando o trabalho e a vida das pessoas comuns.'}],
 'Impressionismo e a cor':[{q:'Qual pintora impressionista, nascida nos Estados Unidos, pintou muitas cenas de mães e crianças?',o:['Mary Cassatt','Anita Malfatti','Frida Kahlo','Tarsila do Amaral'],e:'Mary Cassatt viveu em Paris e expôs com os impressionistas.'},
  {q:'Paul Cézanne pintou muitas vezes qual montanha da Provença?',o:['Montanha Sainte-Victoire','Monte Everest','Pão de Açúcar','Monte Fuji'],e:'Ele pintou essa montanha dezenas de vezes, em óleo e aquarela.'}],
-'Vanguardas Modernas':[{q:'Qual movimento de Picasso e Braque mostra os objetos em pedaços, vistos de vários ângulos?',o:['Cubismo','Impressionismo','Barroco','Arte Pop'],e:'No Cubismo, as formas viram planos geométricos.'},
+'Vanguardas Modernas':[{q:'Qual movimento italiano, criado em 1909, celebrava a velocidade e as máquinas?',o:['Futurismo','Romantismo','Rococó','Realismo'],e:'Umberto Boccioni e Giacomo Balla queriam pintar o próprio movimento.'},
  {q:'Em qual obra Salvador Dalí pintou relógios moles derretendo?',o:['A Persistência da Memória','Guernica','O Grito','A Noite Estrelada'],e:'Dalí pintou o quadro em 1931. Ele está no MoMA, em Nova York.'}],
 'Abstracionismo e Concretismo':[{q:'Lygia Clark, Lygia Pape e Hélio Oiticica fizeram parte de qual movimento carioca de 1959?',o:['Neoconcretismo','Barroco','Impressionismo','Cubismo'],e:'O Neoconcretismo queria uma arte mais sensível, que o público pudesse tocar e viver.'},
  {q:'Alfredo Volpi ficou conhecido como o pintor das…',o:['Bandeirinhas','Latas de sopa','Bailarinas','Ninfeias'],e:'As bandeirinhas de festa junina viraram formas geométricas cheias de cor.'}],
@@ -12594,7 +12617,7 @@ function showQbar(q){const el=qbarEl();el.className='era-'+eraKey();el.innerHTML
 function answerLive(i){const q=W.qz;if(!q||q.ans>=0||i<0||i>=q.opts.length)return;q.ans=i;QSAFE=180;const Q=q.Q,isA=q.isA,ok=q.opts[i]===Q.o[0];
   for(let k=results.length-1;k>=0;k--)if(results[k].ph===ph&&results[k].q===Q.q&&!!results[k].art===isA)results.splice(k,1);results.push({ph,q:Q.q,a:Q.o[0],ok,art:W.art?1:0});saveRun(ph);
   if(!ok&&!isA&&W.lastQ&&W.grid[W.lastQ.ty]&&W.grid[W.lastQ.ty][W.lastQ.tx]===4)W.grid[W.lastQ.ty][W.lastQ.tx]=3;
-  let prize='';LM(ok?'joy':'sad',170);if(ok){score+=500;beep(659,.12,'triangle');setTimeout(()=>beep(988,.2,'triangle'),110);rewardN++;const PK=pickPowSmart();if((rewardN%2===1&&hearts<5&&PK.sc<6)||(PK.sc<1&&hearts<5)){hearts++;prize='Prêmio: +1 vida!'}else if(PK.sc<1){drops+=10;prize='Prêmio: +10 gotas de tinta!'}else{const pw=PK.k;prize='Prêmio: '+POWS[pw].n+'! '+POWS[pw].how;givePow(pw)}}else beep(196,.3,'sawtooth',120);
+  let prize='';LM(ok?'joy':'sad',170);if(ok){score+=500;beep(659,.12,'triangle');setTimeout(()=>beep(988,.2,'triangle'),110);rewardN++;const G=pickGift();if(hearts<5&&(G.t==='vida'||(G.t==='pow'&&rewardN%2===1&&G.sc<6))){hearts++;prize='Prêmio: +1 vida!'}else if(G.t!=='pow'){drops+=10;padSync(true);prize='Prêmio: +10 gotas de tinta!'}else{const pw=G.k;prize='Prêmio: '+POWS[pw].n+'! '+POWS[pw].how;givePow(pw)}}else beep(196,.3,'sawtooth',120);
   /* bolhas estouram: a certa vira um respingo dourado */q.bub.forEach(b=>{b.pop=1;const c=b.o===Q.o[0]?'#f6d27a':QCOL[b.i];for(let k=0;k<(b.o===Q.o[0]?14:6);k++)splats.push({x:b.x,y:b.y,vx:(Math.random()-0.5)*4,vy:-1-Math.random()*3,t:22,c})});
   if(ok)float(p.x-40,p.y-30,'Isso mesmo! +500','#9fe0ff');else float(p.x-40,p.y-30,'Quase!','#ff9a8a');
   const el=qbarEl();el.className='era-'+eraKey();el.innerHTML=`<div class="fbk ${ok?'ok':'no'}"><b>${ok?'Isso mesmo! +500 pontos':'Quase! A resposta é: '+esc(Q.o[0])}</b> ${esc(Q.e)}${prize?'<div class="pz">'+esc(prize)+'</div>':'<div class="pz s">Sem prêmio desta vez. Para chegar a 100%, é preciso acertar todas!</div>'}</div>`;el.style.display='block';qbarT=60*9;el.onclick=()=>{qbarT=1}}
