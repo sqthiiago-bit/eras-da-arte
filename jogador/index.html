@@ -5362,7 +5362,7 @@ function update(){
   if(keys.jumpMin>0){keys.jumpMin--;if(keys.jumpMin===0&&keys.jumpRel){keys.jump=false;keys.jumpBtn=false;keys.jumpRel=false}}const jp=((keys.jump&&!prevJump)||keys.jumpTap)&&!(p.sleep>0)&&!PNT;keys.jumpTap=false;prevJump=keys.jump;
   if(PROFV){if(drops<99)drops=99;if(hearts<5)hearts=5;if(keys.ppow&&!hPrev.ppow)profPowPanel();hPrev.ppow=keys.ppow;if(keys.heli&&!prevHeli)toggleProfHeli();prevHeli=keys.heli;[['hspd',heliSpeed],['hini',()=>heliGo('ini')],['hfim',()=>heliGo('fim')],['hprev',()=>heliGo('ant')],['hnext',()=>heliGo('prox')]].forEach(([k,fn])=>{if(keys[k]&&!hPrev[k])fn();hPrev[k]=keys[k]})}
   if(p.cast){if(p.cast.hold&&p.cast.t>=4)p.cast.t=3;p.cast.t++;if(p.cast.f&&p.cast.t>=p.cast.r){const f=p.cast.f;p.cast.f=null;f()}if(p.cast&&p.cast.t>p.cast.d)p.cast=null}const fp=keys.fire&&!prevFire;prevFire=keys.fire;if(p.cd>0)p.cd--;const dp=keys.down&&!prevDown;prevDown=keys.down;const G=W.inv?-1:1;
-  let spd=pw==='carro'?6.3:3.9;if(wet)spd=isBoatV(pw)?3.6:pw==='aqua'?4.2:pw==='escafandro'?3.5:2.2;if(quick)spd=1.1;if(onSlime())spd*=0.45;if(p.crouch)spd=Math.min(spd,1.5)*(0.12+0.88*(p.prn||0));
+  let spd=pw==='carro'?6.3:3.9;if(wet)spd=isBoatV(pw)?3.6:pw==='aqua'?4.2:pw==='escafandro'?3.5:2.2;if(quick)spd=1.1;if(onSlime())spd*=0.45;if(p.crouch)spd=Math.min(spd,0.75)*(0.12+0.88*(p.prn||0));
   /* embalo: correndo um tempo na mesma direção, Leonardo pega velocidade e dispara (como nos jogos clássicos) */{const free=pw!=='carro'&&!wet&&!quick&&!p.crouch&&!profHeli&&!onSlime();p.sprT=p.sprT||0;p.spr=p.spr||0;
     if(!free||!dir||(Math.abs(p.vx)>0.5&&Math.sign(p.vx)!==dir)){p.sprT=0;p.spr=Math.max(0,p.spr-0.12)}else if(p.ground){if(Math.abs(p.vx)>spd*0.85)p.sprT++;else if(Math.abs(p.vx)<1.2){p.sprT=0;p.spr=Math.max(0,p.spr-0.1)}if(p.sprT>45)p.spr=Math.min(1,p.spr+0.025)}
     if(p.spr>0)spd*=1+0.45*p.spr;if(p.spr>0.6&&p.ground&&frame%4===0)splats.push({x:p.x+p.w/2-dir*8,y:p.y+p.h-2,vx:-dir*(1+Math.random()),vy:-0.6-Math.random()*0.6,t:14,c:'#e8e0d0'})}
@@ -11840,13 +11840,13 @@ function drawLeo(){if((state==='ending'||state==='endwait')&&p._wF!==frame){/* n
     
     /* um só esqueleto com três poses-chave: EM PÉ → AGACHADO (▼ parado) → DEITADO RASTEJANDO (▼ andando). As poses se misturam suavemente, então ele dobra os joelhos para abaixar e depois se deita para a frente para rastejar */
     const ez=t=>t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cd=p.crouch?ez(Math.min(1,p.ckd===undefined?1:p.ckd)):ez(Math.max(0,p.ckd||0)),pr=ez(Math.max(0,Math.min(1,p.prn||0)));
-    const mvC=Math.abs(p.vx||0)>0.25;A.cph=(A.cph||0)+(mvC?Math.min(0.26,0.05+Math.abs(p.vx)*0.13):0);const cph=A.cph,sw2=mvC?Math.sin(cph):0;
+    const mvC=Math.abs(p.vx||0)>0.25;A.cph=(A.cph||0)+(mvC?Math.min(0.12,0.03+Math.abs(p.vx)*0.08):0);const cph=A.cph,sw2=mvC?Math.sin(cph):0;
     const lp=(a,b,t)=>typeof a==='number'?a+(b-a)*t:a.map((v,i)=>v+(b[i]-v)*t);
     const tL=i=>mvC?(Math.sin(cph+i*Math.PI)+1)/2:(i?0.15:0.55),tA=i=>mvC?(Math.sin(cph+i*Math.PI+Math.PI)+1)/2:(i?0.3:0.7),lfA=i=>mvC?Math.max(0,Math.sin(cph+i*Math.PI+Math.PI*1.5))*1.6:0;
     /* agachado andando devagar (antes de deitar): passinhos curtos */const wd=mvC?Math.sin(cph*1.6):0;
     const K0={body:[10,26.4,0,1,1],head:[0,0,0,1],col:[10,12.6,0,0],brush:-0.85,legs:[[[7.6,25],[7.6,27.4],[6.6,28.8],0],[[13.4,25],[13.4,27.4],[12.4,28.8],0]],arms:[[[7.4,13.8],[7.6,19],[8.4,23.4]],[[12.6,13.8],[13.8,19.6],[18,17.6]]]};
     const K1={body:[8.2,26.6,0.24,1.06,0.66],head:[1.2,6.4,-0.03,0.94],col:[10.8,18.2,-0.2,1],brush:-0.6,legs:[[[8.6,27],[14.6+wd*0.8,24.6-Math.max(0,wd)*0.6],[9.8+wd*1.2,28.8],0],[[10.6,27.2],[16.8-wd*0.8,25.2-Math.max(0,-wd)*0.6],[12.8-wd*1.2,28.8],0]],arms:[[[9.4,19.2],[11,24.4],[14.2,23.6]],[[11.8,19],[14.2,24.6],[18.2,22]]]};
-    const legP=i=>{const t=tL(i);return [[1,26.4],[-3.6+4*t,28.6+0.2*t],[-7.6+3.4*t,28.4-2.6*t],1.75-0.9*t]},armP=i=>{const t=tA(i),l=lfA(i);return [[14.6,23.4],[12.6+5*t,28.4-l],[19.6+5.4*t,26.2-l*0.6]]};
+    const legP=i=>{const t=tL(i);return [[1,26.4],[-4.4+5.4*t,28.6+0.2*t],[-8.8+5*t,28.4-2.8*t],1.75-0.9*t]},armP=i=>{const t=tA(i),l=lfA(i);return [[14.6,23.4],[11.8+6.6*t,28.4-l],[18.4+7.4*t,26.2-l*0.6]]};
     const K2={body:[1.2,25.6+Math.abs(sw2)*0.4,1.44,0.56,1.04],head:[11.6,14.2+Math.abs(sw2)*0.4,-0.08,0.8],col:[16,23.6,-0.5,1],brush:-0.14,legs:[legP(1),legP(0)],arms:[armP(1),armP(0)]};
     const mix=(a,b,t)=>({body:lp(a.body,b.body,t),head:lp(a.head,b.head,t),col:lp(a.col,b.col,t),brush:lp(a.brush,b.brush,t),legs:a.legs.map((g,i)=>[lp(g[0],b.legs[i][0],t),lp(g[1],b.legs[i][1],t),lp(g[2],b.legs[i][2],t),lp(g[3],b.legs[i][3],t)]),arms:a.arms.map((g,i)=>g.map((q,j)=>lp(q,b.arms[i][j],t)))});
     const P=mix(mix(K0,K1,cd),K2,pr);ctx.lineCap='round';ctx.lineJoin='round';
