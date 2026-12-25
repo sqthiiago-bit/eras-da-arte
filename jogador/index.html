@@ -4855,10 +4855,11 @@ function initAudio(){unlockIOS();if(ac){if(ac.state!=='running'){try{const r=ac.
   ac=new (window.AudioContext||window.webkitAudioContext)();musG=ac.createGain();musG.gain.value=musOn?1:0;musG.connect(ac.destination);
   try{const sb=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=sb;src.connect(ac.destination);src.start(0);const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}
   NOISE=ac.createBuffer(1,ac.sampleRate*0.3,ac.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
-function beep(f,d,type,f2){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+/* v109: efeitos sonoros (pulo, golpes, moedas, poderes) mais baixos em relação à música: passam por um volume próprio */let SFXG=null;const sfxOut=()=>{if(!SFXG||SFXG.context!==ac){SFXG=ac.createGain();SFXG.gain.value=0.4;SFXG.connect(ac.destination)}return SFXG};
+function beep(f,d,type,f2){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(sfxOut());o.start(t);o.stop(t+d)}catch(e){}}
 /* ===================== SONS DOS PODERES: cada máquina e cada ataque com o seu barulho ===================== */
-function nz(d,f,q,vol,f2,ftype,delay){if(!ac||!NOISE)return;try{const t=ac.currentTime+(delay||0),s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NOISE;s.loop=true;fl.type=ftype||'bandpass';fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q||1;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(.4,(vol||.08)*1.8*SFXMUL),t+Math.min(0.02,d*0.2));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+d+0.02)}catch(e){}}
-function tn(f,d,type,f2,vol,delay){if(!ac)return;try{const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(.35,(vol||.06)*1.6*SFXMUL),t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}}
+function nz(d,f,q,vol,f2,ftype,delay){if(!ac||!NOISE)return;try{const t=ac.currentTime+(delay||0),s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NOISE;s.loop=true;fl.type=ftype||'bandpass';fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q||1;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(.4,(vol||.08)*1.8*SFXMUL),t+Math.min(0.02,d*0.2));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl);fl.connect(g);g.connect(sfxOut());s.start(t);s.stop(t+d+0.02)}catch(e){}}
+function tn(f,d,type,f2,vol,delay){if(!ac)return;try{const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(.35,(vol||.06)*1.6*SFXMUL),t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(sfxOut());o.start(t);o.stop(t+d+0.02)}catch(e){}}
 const SFX0={
  boom(){nz(.55,900,.7,.22,120,'lowpass');nz(.35,500,1,.12,200);tn(160,.45,'square',60,.08)},
  canhao(){nz(.35,1200,.8,.18,200,'lowpass');tn(220,.3,'square',80,.08);nz(.08,3000,1,.05,1500,'highpass')},
@@ -16267,6 +16268,10 @@ globalThis.drawWindV=function(w,x){const f=frame,R=w.r,y=w.y,rom=ph===9&&!(W&&W.
   ctx.restore()};
 
 /* ===== fim v108 ===== */
+/* ===== v109: dragão da Idade Média maior, em proporção ao Leonardo ===== */
+(function(){const NEW={dragao:1.9},OLD={dragao:ESC.dragao||1};for(const k in NEW){ESC[k]=NEW[k];const o=MD[k],r=NEW[k]/OLD[k];if(!o)continue;MD[k]=function(e,l){if(!e||!e.sc)return o.call(this,e,l);const w=e.wph;e.wph=(w||0)/r;try{return o.call(this,e,l)}finally{e.wph=w}}}})();
+
+/* ===== fim v109 ===== */
 resizeView();applyQ();showTitle();requestAnimationFrame(loop);
 /* botão para voltar ao menu com todas as eras */
 (function(){try{const tb=document.querySelector('.tools');if(!tb||document.getElementById('menuBtn'))return;const mb=document.createElement('button');mb.id='menuBtn';mb.className='fsb';mb.textContent='☰ Menu das fases';mb.title='Voltar ao menu com todas as eras';
