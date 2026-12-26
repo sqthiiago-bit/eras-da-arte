@@ -4762,7 +4762,7 @@ function pickGift(){const got=new Set(powGot),last=powLast,PK=pickPowSmart(),sc=
   if(sc<1)return help();return {t:'pow',k:PK.k,sc}}
 function bestPow(){const Lk=powLook();let b=null,s=-1;powPool().forEach(k=>{const q=PAINT[k]&&k!=='pincel'&&!atkOn(k)?-1:powScore(k,Lk);if(q>s){s=q;b=k}});return {k:b,sc:s}}
 /* o que o personagem oferece agora: sempre algo que serve, e o balão diz exatamente o que ele vai dar */
-function npcGift(n){const A=NACT[n.s.name]||['life','Ganhar +1 vida'],a=A[0],alt=()=>hearts<5?['life','Ganhar +1 vida']:['gotas:20','Receber 20 gotas de tinta'];
+function npcGift(n){const A=NACT[n.s.name]||['life','Ganhar +1 vida'],a=A[0],alt=()=>{if(hearts<5)return ['life','Ganhar +1 vida'];if(ph===0)return ['gotas:20','Receber 20 gotas de tinta'];/* v111: nas outras fases, a invenção ou o poder da era que o momento pede */const B=bestPow();return B&&B.k&&B.sc>=1&&POWS[B.k]?['pow:'+B.k,'Ganhar: '+POWS[B.k].n]:['hint','Receber uma dica']};
   if(a==='life')return hearts<5?A:alt();
   if(a==='clear')return W.ens.some(e=>!e.dead&&Math.abs(e.x-p.x)<VW*0.8)?A:alt();
   if(a==='map')return roomDone[ph]||!W.tubes.some(t=>t.kind==='in'&&!t.used)?alt():A;
@@ -4851,8 +4851,9 @@ function silentWav(){const n=4000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o
   for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 let unlockEl=null;
 function unlockIOS(){if(unlockEl)return;try{unlockEl=document.createElement('audio');unlockEl.setAttribute('playsinline','');unlockEl.loop=true;unlockEl.src=silentWav();const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{unlockEl=null})}catch(e){unlockEl=null}}
+/* v110: músicas mais altas; um limitador segura os picos para o som não estourar nem distorcer */let MLIM=null;
 function initAudio(){unlockIOS();if(ac){if(ac.state!=='running'){try{const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}return}try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  ac=new (window.AudioContext||window.webkitAudioContext)();musG=ac.createGain();musG.gain.value=musOn?1:0;musG.connect(ac.destination);
+  ac=new (window.AudioContext||window.webkitAudioContext)();musG=ac.createGain();musG.gain.value=musOn?1:0;try{MLIM=ac.createDynamicsCompressor();MLIM.threshold.value=-8;MLIM.knee.value=8;MLIM.ratio.value=12;MLIM.attack.value=0.003;MLIM.release.value=0.25;MLIM.connect(ac.destination);const mb=ac.createGain();mb.gain.value=1.7;musG.connect(mb);mb.connect(MLIM)}catch(e){MLIM=null;musG.connect(ac.destination)}
   try{const sb=ac.createBuffer(1,1,22050),src=ac.createBufferSource();src.buffer=sb;src.connect(ac.destination);src.start(0);const r=ac.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}
   NOISE=ac.createBuffer(1,ac.sampleRate*0.3,ac.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
 /* v109: efeitos sonoros (pulo, golpes, moedas, poderes) mais baixos em relação à música: passam por um volume próprio */let SFXG=null;const sfxOut=()=>{if(!SFXG||SFXG.context!==ac){SFXG=ac.createGain();SFXG.gain.value=0.4;SFXG.connect(ac.destination)}return SFXG};
@@ -5408,7 +5409,7 @@ function update(){
    if(fe('fred')){if(!has('redemo'))locked('redemo');else if(p.cd===0&&tornados.length<2&&spend('redemo',3)){upTip();castGo('redemo',12,()=>{tornados.push({x:p.x+p.w/2+p.face*16,y:p.y+p.h,dir:p.face||1,life:150,ph:Math.random()*6});SFX.redemo()});p.cd=30}}
    {/* super gota: segure TINTA para carregar (o pincel fica no preparo, brilhando); solte com a carga cheia para disparar (gasta 3 gotas) */const norm=!INVFIRE[pw]&&pw!=='tanque'&&!(p.vit>0)&&!(p.sling>0&&bossOn&&W.art)&&pw!=='aqua';
     if(keys.fire&&norm&&(supOK||PROFV)){if(fe('fire'))p.sgT=0;else if((p.sgT===undefined?-1:p.sgT)>=0)p.sgT++;
-     if(p.sgT===SUPW){if(free('tinta')||drops>=3){p.cast={k:'tinta',t:3,r:6,f:null,d:16,aim:aimNow(),hold:1};p.chL=0.01;beep(420,.06,'sine',700)}else{p.sgT=-1;if(drops>0)float(p.x-60,p.y-24,'Super gota: precisa de 3 gotas','#ff9a8a')}}
+     if(p.sgT===SUPW){if(free('tinta')||drops>=3){supUsedSet();p.cast={k:'tinta',t:3,r:6,f:null,d:16,aim:aimNow(),hold:1};p.chL=0.01;beep(420,.06,'sine',700)}else{p.sgT=-1;if(drops>0)float(p.x-60,p.y-24,'Super gota: precisa de 3 gotas','#ff9a8a')}}
      else if(p.sgT>SUPW){if(!(p.cast&&p.cast.hold)){p.sgT=-1;p.chL=0}else{p.cast.aim=aimNow();const was=p.chL;p.chL=Math.min(1,(p.sgT-SUPW)/SUPF);if(p.chL>=1&&was<1){p.chFl=frame;beep(880,.08,'triangle');setTimeout(()=>beep(1320,.14,'triangle'),60)}else if(p.chL<1&&frame%6===0)beep(260+p.chL*700,.03,'sine')}}}
     else{if(p.chL>0){if(p.chL>=1&&p.cast&&p.cast.hold&&spend('tinta',3)){upTip();p.cast.hold=0;p.cast.aim=aimNow();p.cast.f=superShot;p.cd=Math.max(p.cd,16)}else if(p.cast&&p.cast.hold)p.cast=null}p.chL=0;p.sgT=-1}}
    ['fire','fbal','fbom','fjat','fest','fred'].forEach(k=>prevK[k]=keys[k])}
@@ -5524,7 +5525,7 @@ function update(){
     if(!a.used&&Math.abs(a.x-p.x)<42&&Math.abs(a.y-p.y)<56){a.used=true;score+=300;[659,784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle'),i*80));
       allyMet.add(ALLY[a.k].name);if(a.k==='monet'){let n=0;W.ens.forEach(e=>{if(!e.dead&&Math.abs(e.x-p.x)<VW*0.9){e.dead=1;score+=PTS[e.sz];n++}});float(p.x-80,p.y-40,'Monet pintou '+n+' vilões como ninfeias!','#9fe0ff')}
       else if(a.k==='morisot')givePow('estrela');
-      else if(hearts>=5){drops+=20;padSync(true);float(p.x-40,p.y-40,'Renoir: +20 gotas de tinta!','#9fe0ff')}else{const m=Math.min(2,5-hearts);hearts+=m;float(p.x-40,p.y-40,'Renoir: +'+m+(m>1?' vidas!':' vida!'),'#ff9a8a')}}});
+      else if(hearts>=5){if(ph===0){drops+=20;padSync(true);float(p.x-40,p.y-40,'Renoir: +20 gotas de tinta!','#9fe0ff')}else{const B=bestPow();if(B&&B.k&&B.sc>=1&&POWS[B.k])givePow(B.k);else{hintT++;float(p.x-70,p.y-30,'Renoir: na próxima moldura, uma resposta errada some!','#9fe0ff')}}}else{const m=Math.min(2,5-hearts);hearts+=m;float(p.x-40,p.y-40,'Renoir: +'+m+(m>1?' vidas!':' vida!'),'#ff9a8a')}}});
   W.npcs.forEach(n=>{const near=Math.abs(n.x-p.x)<46&&Math.abs(n.y-p.y)<80;n.near=near;if(!n.used&&Math.abs(n.x-p.x)<VW&&(!n.gift||(frame%20===0&&!dp)))n.gift=npcGift(n);if(Math.abs(n.x-p.x)<90&&!n.used)n.bt=420;else if(n.bt>0)n.bt=n.used?0:n.bt-1;if(near&&dp&&!n.used){n.used=true;npcAct(n)}});
   W.winds.forEach(w=>{const dx=p.x+p.w/2-w.x,dy=p.y+p.h/2-w.y;if(dx*dx+dy*dy<w.r*w.r){p.vx+=w.fx;p.vy=Math.max(-6,p.vy+w.fy)}});
   W.lasers.forEach(l=>{const c=(frame+l.ph0)%l.per;l.on=c<l.per*0.55;l.warn=!l.on&&c>l.per-30;if(l.on&&Math.abs(p.x+p.w/2-l.x)<7&&!(p.pw&&(p.pw.k==='estrela'||p.pw.k==='tanque')))hurt()});
@@ -7730,11 +7731,7 @@ function drawObras(L){if(!W.obras)return;if(L===0&&ph===6&&!W.art)drawIgrejaOuro
      rect(0,0,VW,12*T,'#5a4a3a');rect(0,9.6*T,VW,3*T,'#6a5a48');
      for(let k=0;k<3;k++){const cx=a+(b-a)*(k+0.5)/3;rect(cx-56,20,112,9*T,'#3a2e24');ctx.fillStyle='#4a3c30';ctx.beginPath();ctx.arc(cx,60,56,Math.PI,0);ctx.fill();rect(cx-64,58,10,9*T,'#8a7a64');rect(cx+54,58,10,9*T,'#8a7a64');rect(cx-68,52,18,8,'#9a8a72');rect(cx+50,52,18,8,'#9a8a72')}
      // os três irmãos (à esquerda), de capacete, estendem o braço para as espadas; o pai, no centro, ergue as três espadas; as mulheres choram à direita (no mesmo estilo de personagem do Leonardo)
-     const FL=9.6*T,S=1.7,P=(o2,x,face,bend)=>{ctx.save();ctx.translate(x,FL);ctx.scale(S,S);if(bend)ctx.rotate(bend);person(o2,-10,-30,face,0);ctx.restore()};const bx=a-2.6*T;
-     [['#b8302a','#8a1e1a'],['#e8e2d4','#b8b0a0'],['#b8302a','#8a1e1a']].forEach(([r1,r2],k)=>P({skin:'#d8a882',hair:'#3a2414',hs:'short',hat:'helmet',robe:r1,robe2:r2,arm:-0.55-k*0.05,elbow:0.05},bx+k*15,1,0.08));
-     const fx=b+1.2*T;P({skin:'#d8a882',hair:'#c8c0b0',hs:'short',beard:'#c8c0b0',robe:'#e0d8c4',robe2:'#b8302a',arm:-1.45,elbow:-0.2},fx,-1,0);
-     {const hx=fx-7,hy=FL-30*S+4;ctx.lineCap='round';for(let k=0;k<3;k++){const an=-Math.PI/2+(k-1)*0.32;ctx.strokeStyle='#d8dde4';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.cos(an)*30,hy+Math.sin(an)*30);ctx.stroke();ctx.strokeStyle='#8a6a2a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx-Math.cos(an)*2,hy-Math.sin(an)*2);ctx.lineTo(hx+Math.cos(an)*4,hy+Math.sin(an)*4);ctx.stroke();ctx.fillStyle='#c8a040';ctx.fillRect(hx+Math.cos(an)*5-3,hy+Math.sin(an)*5-1,6,2)}ctx.globalAlpha=kf*(.3+.2*Math.sin(frame*.08));circ(hx,hy-18,10,'#fff6c8');ctx.globalAlpha=kf}
-     P({skin:'#e8c8a8',hair:'#5a3a22',hs:'long',hat:'veil',robe:'#e8e0d0',robe2:'#c8bca8',arm:-0.2,elbow:-2.3},b+2.5*T,-1,0.12);P({skin:'#e8c8a8',hair:'#3a2414',hs:'bun',robe:'#7a8ab8',robe2:'#5a6a98',arm:0.3,elbow:-2.4},b+3.5*T,-1,0.18);
+     /* v110: Horácios com vida, no tamanho do Leonardo */horaciosVivo(a,b,9.6*T,kf);
      ctx.globalAlpha=kf;ctx.restore()}}
    else if(o.k==='marat'){const m=o.m*T-cam,cx=p?p.x+p.w/2:0,dk=Math.max(0,Math.min(1,1-(Math.abs((cam+VW/2)-(o.m*T))-6*T)/(10*T)));
      if(dk>0){ctx.save();ctx.globalAlpha=dk;const g=ctx.createLinearGradient(0,0,0,10*T);g.addColorStop(0,'#1e1a12');g.addColorStop(0.55,'#3a3222');g.addColorStop(1,'#6a5a3a');ctx.fillStyle=g;ctx.fillRect(0,0,VW,10*T+2);
@@ -11999,7 +11996,7 @@ function updPreLife(){if(!preLifeOn())return;const L=preLifeInit(),px=p.x+p.w/2,
       [392,523,659].forEach((q,i)=>tn(q,.12,'sine',q*1.5,.06,i*0.07));
       if(L.done===1)float(R.x-70,10*T-80,'Mão em negativo! Soprando tinta em volta da mão, os artistas da Pré-História deixavam sua assinatura.','#f6d27a');
       else if(L.done<L.rocks.length)float(R.x-30,10*T-70,'Mão pintada '+L.done+'/'+L.rocks.length,'#f6d27a');
-      else{hearts=Math.min(5,hearts+1);score+=500;float(R.x-80,10*T-80,'Você deixou sua marca nas 5 pedras, como um artista rupestre! +1 vida','#9fe0ff');burst(R.x,10*T-30,30,3);if(!supOK){supOK=true;try{localStorage.setItem('leo-sup','1')}catch(e){}setTimeout(()=>{if(p&&state==='play'){ditBanner('Você ganhou a Super Tinta!','Segure TINTA para carregar e solte para lançar (gasta 3 gotas).','#ffe27a');burst(p.x+p.w/2,p.y+10,24,1);[523,659,784,1047].forEach((q,i)=>tn(q,.14,'triangle',q*1.2,.07,i*0.09))}},1600)}}}
+      else{hearts=Math.min(5,hearts+1);score+=500;float(R.x-80,10*T-80,'Você deixou sua marca nas 5 pedras, como um artista rupestre! +1 vida','#9fe0ff');burst(R.x,10*T-30,30,3);if(!supOK){supOK=true;try{localStorage.setItem('leo-sup','1')}catch(e){}setTimeout(()=>{if(p&&state==='play'){burst(p.x+p.w/2,p.y+10,24,1);supCard();[523,659,784,1047].forEach((q,i)=>tn(q,.14,'triangle',q*1.2,.07,i*0.09))}},1600)}}}
     if(R.t>0&&R.t<60)R.t++});
   (L.signs||[]).forEach(S=>{if(!S.done&&Math.abs(px-S.x)<80){S.done=true;float(S.x-80,10*T-110,S.txt,'#f6d27a');tn(330,.3,'sine',440,.05)}});
   L.spray.forEach(s=>s.t++);L.spray=L.spray.filter(s=>s.t<=s.d+6);
@@ -16219,6 +16216,74 @@ globalThis.drawWindV=function(w,x){const f=frame,R=w.r,y=w.y,rom=ph===9&&!(W&&W.
 (function(){const NEW={dragao:1.9},OLD={dragao:ESC.dragao||1};for(const k in NEW){ESC[k]=NEW[k];const o=MD[k],r=NEW[k]/OLD[k];if(!o)continue;MD[k]=function(e,l){if(!e||!e.sc)return o.call(this,e,l);const w=e.wph;e.wph=(w||0)/r;try{return o.call(this,e,l)}finally{e.wph=w}}}})();
 
 /* ===== fim v109 ===== */
+/* ===== v110: Horácios e Susana com vida e mais bonitos ===== */
+/* v110: O Juramento dos Horácios (David, 1784) com vida e no tamanho do Leonardo: os três irmãos de perfil, em passo largo, capacetes de bronze com penacho vermelho, estendem o braço para as espadas (o braço treme no juramento, o corpo balança e o penacho acompanha com atraso); o pai, de manto vermelho, ergue as três espadas e olha para o alto; à direita, Camila e Sabina choram sentadas, encostadas uma na outra, com os ombros tremendo */
+globalThis.horaciosVivo=function(a,b,FL,kf){const f=frame,S=1.05,OL='#2e1c10',SK='#d8a07a',SK2='#b87e58';
+  const seg=(x1,y1,x2,y2,w,c)=>{ctx.strokeStyle=OL;ctx.lineWidth=w+1.1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
+  const shape=(pts,c)=>{ctx.fillStyle=c;ctx.strokeStyle=OL;ctx.lineWidth=0.8;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.stroke()};
+  const head=(x,y,r,c)=>{ctx.fillStyle=c||SK;ctx.strokeStyle=OL;ctx.lineWidth=0.9;ctx.beginPath();ctx.ellipse(x,y,r,r*1.04,0,0,7);ctx.fill();ctx.stroke()};
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  /* ===== os três irmãos ===== */
+  const bx=a-4.4*T,TUN=[['#a8281e','#7a1a14'],['#ece6d8','#bdb4a2'],['#a8281e','#7a1a14']],CAP=['#2e4a78','#7a4a22','#5a6a3a'];
+  for(let k=0;k<3;k++){const ph=k*1.3,x=bx+k*11,lean=0.1+Math.sin(f*0.035+ph)*0.025,tre=Math.sin(f*0.6+ph)*0.35,br=Math.sin(f*0.05+ph)*0.4;
+    ctx.save();ctx.translate(x,FL);ctx.scale(S,S);ctx.translate(-6,0);ctx.rotate(lean);ctx.translate(6,0);
+    /* capa atrás */shape([[-3,-23+br*0.2],[-9-Math.sin(f*0.04+ph)*1.2,-6],[-7,-3],[-1,-12]],CAP[k]);
+    /* perna de trás esticada e perna da frente dobrada, com sandálias */seg(-1.5,-12,-9,-0.8,3.2,SK2);seg(2,-12,6.5,-6.5,3.4,SK);seg(6.5,-6.5,7.5,-0.8,3,SK);
+    ctx.fillStyle='#5a3418';ctx.fillRect(-11.5,-1.6,4.6,1.6);ctx.fillRect(6,-1.6,5,1.6);
+    /* braço de trás: segura as lanças (o irmão do fundo) */if(k===0){ctx.strokeStyle='#6a4a2a';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-3,-1);ctx.lineTo(-1,-44);ctx.moveTo(-1.4,-1);ctx.lineTo(0.8,-43);ctx.stroke();ctx.fillStyle='#c8ccd2';[[-1,-44],[0.8,-43]].forEach(([sx,sy])=>{ctx.beginPath();ctx.moveTo(sx-1,sy+2);ctx.lineTo(sx,sy-3);ctx.lineTo(sx+1,sy+2);ctx.fill()});seg(-2,-21,-2.4,-15,2.6,SK2)}else seg(-2.5,-21,-4.5,-14,2.6,SK2);
+    /* túnica com cinto e saiote de tiras */shape([[-4.6,-23.5+br*0.1],[4.6,-23.5+br*0.1],[6,-12],[-6,-12]],TUN[k][0]);ctx.strokeStyle=TUN[k][1];ctx.lineWidth=0.6;for(let q=-4;q<=4;q+=2){ctx.beginPath();ctx.moveTo(q,-14.5);ctx.lineTo(q*1.2,-11.6);ctx.stroke()}ctx.fillStyle='#6a4420';ctx.fillRect(-5.2,-15.6,10.4,1.4);
+    /* braço da frente estendido para as espadas, tremendo no juramento */const hx=13.5+tre*0.4,hy=-27+tre;seg(2.5,-22,hx,hy,2.8,SK);ctx.fillStyle=SK;ctx.strokeStyle=OL;ctx.lineWidth=0.7;ctx.beginPath();ctx.ellipse(hx+1.4,hy-0.2,1.8,1.2,-0.2,0,7);ctx.fill();ctx.stroke();
+    /* cabeça de perfil, olhar firme */const hY=-29.5+br*0.25;head(1,hY,5.6);ctx.fillStyle='#1e1208';ctx.beginPath();ctx.arc(4,hY-0.3,0.75,0,7);ctx.fill();ctx.strokeStyle=OL;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(2.6,hY-1.9);ctx.lineTo(5,hY-1.6);ctx.moveTo(6.4,hY+0.3);ctx.lineTo(7,hY+1.6);ctx.lineTo(6,hY+1.9);ctx.moveTo(4.2,hY+3);ctx.lineTo(5.6,hY+2.9);ctx.stroke();
+    /* capacete de bronze com proteção do rosto e penacho vermelho que balança com atraso */const BZ=ctx.createLinearGradient(-5,hY-6,5,hY);BZ.addColorStop(0,'#e8c070');BZ.addColorStop(1,'#9a6a28');ctx.fillStyle=BZ;ctx.strokeStyle=OL;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(-5.6,hY+1.5);ctx.quadraticCurveTo(-6.4,hY-6.6,1,hY-6.4);ctx.quadraticCurveTo(6.6,hY-5.6,6.6,hY-1.6);ctx.lineTo(3.4,hY-1.4);ctx.lineTo(2.2,hY+1.8);ctx.lineTo(-1.6,hY+2.6);ctx.closePath();ctx.fill();ctx.stroke();
+    const cs=Math.sin(f*0.035+ph-0.6)*0.18;ctx.save();ctx.translate(0,hY-6.2);ctx.rotate(cs);ctx.fillStyle='#c42a1e';ctx.beginPath();ctx.moveTo(-6,1);ctx.quadraticCurveTo(-4,-6,3,-6.4);ctx.quadraticCurveTo(7,-6,6,-1.4);ctx.quadraticCurveTo(2,-3.6,-6,1);ctx.fill();ctx.stroke();ctx.strokeStyle='#8a1a12';ctx.lineWidth=0.5;for(let q=0;q<4;q++){ctx.beginPath();ctx.moveTo(-4+q*2.6,-1.2-q*0.6);ctx.lineTo(-3+q*2.6,-4.8);ctx.stroke()}ctx.restore();
+    ctx.restore()}
+  /* ===== o pai, de manto vermelho, ergue as três espadas ===== */
+  {const fx=b+1.2*T,up=Math.sin(f*0.03)*0.5+0.5,br=Math.sin(f*0.05)*0.4;ctx.save();ctx.translate(fx,FL);ctx.scale(-S,S);
+    shape([[-5,-24+br*0.2],[5,-24+br*0.2],[7,-1],[-7,-1]],'#ece4d2');ctx.strokeStyle='#c8bca6';ctx.lineWidth=0.6;for(let q=-4;q<=4;q+=2.6){ctx.beginPath();ctx.moveTo(q*0.7,-20);ctx.lineTo(q,-1.5);ctx.stroke()}
+    ctx.fillStyle='#3a2414';ctx.fillRect(-6,-1.5,5,1.5);ctx.fillRect(1.5,-1.5,5,1.5);
+    shape([[-5.5,-24],[1,-23],[-3,-12],[-8.5-Math.sin(f*0.04)*1.2,-3],[-7.5,-14]],'#b8281e');
+    /* braço que segura as espadas: sobe e desce devagar no juramento */const ax=6.5,ay=-36-up*3;seg(3.5,-22,ax,ay,2.8,'#ece4d2');ctx.fillStyle=SK;ctx.strokeStyle=OL;ctx.lineWidth=0.7;ctx.beginPath();ctx.arc(ax,ay,1.7,0,7);ctx.fill();ctx.stroke();
+    for(let q=0;q<3;q++){const an=-Math.PI/2+(q-1)*0.3+Math.sin(f*0.03)*0.03,L=21;ctx.strokeStyle='#4a5058';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+Math.cos(an)*L,ay+Math.sin(an)*L);ctx.stroke();ctx.strokeStyle='#e2e6ec';ctx.lineWidth=1.6;ctx.stroke();ctx.strokeStyle='#8a6a2a';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(ax-Math.cos(an)*2,ay-Math.sin(an)*2);ctx.lineTo(ax+Math.cos(an)*3,ay+Math.sin(an)*3);ctx.stroke();ctx.fillStyle='#c8a040';ctx.save();ctx.translate(ax+Math.cos(an)*3.6,ay+Math.sin(an)*3.6);ctx.rotate(an);ctx.fillRect(-0.8,-2.8,1.6,5.6);ctx.restore()}
+    ctx.globalAlpha=kf*(0.25+0.25*up);ctx.fillStyle='#fff6c8';ctx.beginPath();ctx.arc(ax,ay-14,7,0,7);ctx.fill();ctx.globalAlpha=kf;
+    seg(-3.5,-22,-1,-15,2.6,'#ece4d2');
+    /* cabeça olhando para o alto: barba e cabelo brancos */const hY=-30+br*0.25;ctx.save();ctx.translate(1,hY);ctx.rotate(-0.25-up*0.12);head(0,0,5.6);ctx.fillStyle='#e6e2da';ctx.strokeStyle=OL;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(-4,1.5);ctx.quadraticCurveTo(-1,9,4.6,4.6);ctx.quadraticCurveTo(5.6,2.4,4.4,1.4);ctx.quadraticCurveTo(0,4,-4,1.5);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-5.6,0);ctx.quadraticCurveTo(-6.4,-5.6,-1.4,-6);ctx.quadraticCurveTo(-3.4,-3,-4,1);ctx.fill();ctx.stroke();ctx.fillStyle='#1e1208';ctx.beginPath();ctx.arc(3.2,-1,0.7,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(1.8,-2.8);ctx.lineTo(4.4,-2.6);ctx.stroke();ctx.restore();
+    ctx.restore()}
+  /* ===== Camila e Sabina choram sentadas, encostadas uma na outra ===== */
+  {const sob=(q)=>Math.max(0,Math.sin(f*0.07+q*2))*Math.sin(f*0.55+q)*0.45;
+    const woman=(x,face,robe,robe2,hair,q,lean)=>{const sy=sob(q),br=Math.sin(f*0.05+q)*0.3;ctx.save();ctx.translate(x,FL);ctx.scale(face*S,S);
+      shape([[-6,-1],[7,-1],[7,-6],[-4,-7]],robe2);/* banco */
+      ctx.save();ctx.translate(0,-8);ctx.rotate(lean+Math.sin(f*0.03+q)*0.04);ctx.translate(0,sy);
+      shape([[-4.6,-13+br*0.2],[4.2,-12.6+br*0.2],[5.6,0],[-5.2,0.4]],robe);ctx.strokeStyle=robe2;ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(-1,-10);ctx.quadraticCurveTo(1,-5,0,0);ctx.moveTo(2,-10);ctx.quadraticCurveTo(4,-5,3.6,0);ctx.stroke();
+      /* braços: uma mão no rosto, a outra no colo */seg(2.5,-11,6,-6,2.4,robe);seg(6,-6,5.4,-13.4,2.2,SK);seg(-2.6,-11,0,-3,2.4,robe);ctx.fillStyle=SK;ctx.beginPath();ctx.arc(0.6,-2.6,1.4,0,7);ctx.fill();
+      /* cabeça inclinada para baixo, de olhos fechados, com o cabelo preso */const hY=-17.4;ctx.save();ctx.translate(2,hY);ctx.rotate(0.55);head(0,0,5.2,'#e8c4a4');ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(-5.2,1);ctx.quadraticCurveTo(-6,-6,1,-5.6);ctx.quadraticCurveTo(5.4,-5,5,-1.6);ctx.quadraticCurveTo(1,-3.4,-1.4,1.4);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(-4.8,-1,2.2,0,7);ctx.fill();ctx.stroke();
+        ctx.strokeStyle='#3a2414';ctx.lineWidth=0.7;ctx.beginPath();ctx.arc(2.6,0.4,1.2,0.2,Math.PI-0.2);ctx.stroke();ctx.restore();
+      ctx.fillStyle=SK;ctx.strokeStyle=OL;ctx.lineWidth=0.6;ctx.beginPath();ctx.ellipse(5.2,-14,1.6,1.2,0.5,0,7);ctx.fill();ctx.stroke();
+      ctx.restore();ctx.restore();
+      /* lágrimas */if((f+q*40)%90<40){const tt=((f+q*40)%90)/40;ctx.globalAlpha=kf*(1-tt);ctx.fillStyle='#bfe6ff';ctx.beginPath();ctx.ellipse(x+face*(-5*S),FL-27*S+tt*8,0.7,1.1,0,0,7);ctx.fill();ctx.globalAlpha=kf}};
+    woman(b+3.5*T,-1,'#6a7ab0','#4a5a8a','#3a2414',1,0.32);woman(b+2.5*T,-1,'#ece6d8','#c4baa6','#5a3a22',0,0.42)}
+  ctx.restore()};
+
+/* v110: Susana mais parecida com a pintura de Artemisia Gentileschi: cabelo ruivo solto caindo no ombro, banco de mármore coberto por um pano branco com dobras, manto rosa com barra dourada no colo */
+(function(){const _su=drawSusana;drawSusana=function(sx,sy,sv,up){const f=frame,st=sv?Math.min(1,up):0;
+  /* pano branco sobre o banco, com dobras que balançam de leve */if(st<0.5){ctx.save();ctx.fillStyle='#f6f2ea';ctx.strokeStyle='#d2c8b4';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(sx-14,sy-11.5);ctx.lineTo(sx+12,sy-11.5);ctx.quadraticCurveTo(sx+14,sy-6,sx+12.5+Math.sin(f*0.04)*0.6,sy-0.5);ctx.lineTo(sx+4,sy-0.5);ctx.quadraticCurveTo(sx+1,sy-5,sx-2,sy-0.5);ctx.lineTo(sx-12,sy-0.5);ctx.quadraticCurveTo(sx-15,sy-6,sx-14,sy-11.5);ctx.closePath();ctx.fill();ctx.stroke();for(const q of [-9,-5,7,10]){ctx.beginPath();ctx.moveTo(sx+q,sy-10.5);ctx.quadraticCurveTo(sx+q+1,sy-5,sx+q+0.4,sy-1);ctx.stroke()}ctx.restore()}
+  _su(sx,sy,sv,up);
+  /* cabelo ruivo solto que cai sobre o ombro e balança (preso à cabeça, que se inclina com o corpo) */{const fear=!sv,lk=fear?Math.sin(f*0.022):Math.sin(f*0.03)*0.4,tr=fear?Math.sin(f*0.9)*0.18:0,lean=fear?-0.28+Math.sin(f*0.03+0.5)*0.09:Math.sin(f*0.045)*0.05,sw=Math.sin(f*0.05)*0.8;ctx.save();ctx.translate(sx+tr+(fear?lk*0.8:0),sy-11-st*9);ctx.rotate(lean);const hx=0.2+lk*0.5,hy=-15.4;ctx.fillStyle='#9a5424';ctx.strokeStyle='#5a2a10';ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(hx-4.6,hy-1);ctx.quadraticCurveTo(hx-7.4+sw,hy+6,hx-5+sw*1.4,hy+12);ctx.quadraticCurveTo(hx-3.2+sw,hy+13,hx-2.4,hy+11);ctx.quadraticCurveTo(hx-3.4,hy+5,hx-2,hy+1);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#c87a3a';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(hx-5,hy+2);ctx.quadraticCurveTo(hx-5.6+sw,hy+7,hx-4.2+sw,hy+11);ctx.stroke();ctx.restore();
+    /* barra dourada no manto do colo */if(st<0.5){ctx.save();ctx.translate(sx+tr+(fear?lk*0.8:0),sy);ctx.strokeStyle='#d8a838';ctx.lineWidth=0.9;ctx.beginPath();ctx.moveTo(-9,-12);ctx.quadraticCurveTo(-3,-14.6,4,-11);ctx.stroke();ctx.restore()}}}})();
+
+/* ===== fim v110 ===== */
+/* ===== v111: aviso da Super Tinta e presentes dos artistas por fase ===== */
+/* v111: a Super Tinta não passa mais despercebida: o jogo para e mostra um cartão com o poder novo; depois, o botão TINTA brilha até a primeira Super Tinta */
+let supUsed=false;try{supUsed=localStorage.getItem('leo-supU')==='1'}catch(e){}
+let SGB=null,SGS=null;globalThis.supGlowSync=function(){const on=!!(supOK&&!supUsed&&!PROFV);if(on===SGS&&SGB)return;try{SGB=SGB||document.querySelector('.pad .a[data-a="tinta"]');if(SGB){SGB.classList.toggle('supglow',on);SGS=on}}catch(e){}};
+globalThis.supUsedSet=function(){if(supUsed)return;supUsed=true;try{localStorage.setItem('leo-supU','1')}catch(e){}supGlowSync()};
+globalThis.supCard=function(){if(state!=='play'){ditBanner('Você ganhou a Super Tinta!','Segure TINTA para carregar e solte para lançar (gasta 3 gotas).','#ffe27a');supGlowSync();return}
+  state='info';show(`<div style="text-align:center"><svg viewBox="0 0 120 70" width="150" height="88" aria-hidden="true"><defs><radialGradient id="stg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#e8902a"/></radialGradient></defs><circle cx="60" cy="35" r="30" fill="#ffe27a" opacity=".25"/><circle cx="60" cy="35" r="20" fill="url(#stg)" stroke="#8a5a1a" stroke-width="2"/><g stroke="#e0367a" stroke-width="4" stroke-linecap="round"><path d="M20 20 L8 14"/><path d="M18 40 L4 42"/></g><g stroke="#2f8fd8" stroke-width="4" stroke-linecap="round"><path d="M100 20 L112 14"/><path d="M102 40 L116 42"/></g><g stroke="#3f9a5c" stroke-width="4" stroke-linecap="round"><path d="M60 62 L60 68"/><path d="M60 8 L60 2"/></g></svg></div><h3 style="text-align:center">Você ganhou a Super Tinta!</h3><p style="text-align:center">Segure TINTA para carregar e solte para lançar (gasta 3 gotas).</p><button class="btn" id="go">Entendi</button>`);
+  card.querySelector('#go').addEventListener('click',()=>{hide();state='play';supGlowSync()});supGlowSync()};
+(function(){const _ps=padSync;padSync=function(pop){const r=_ps(pop);supGlowSync();return r}})();
+(function(){const _cr=clearRun;clearRun=function(){_cr();supUsed=false;try{localStorage.removeItem('leo-supU')}catch(e){}supGlowSync()}})();
+(function(){try{const st=document.createElement('style');st.textContent='@keyframes supglow{0%,100%{box-shadow:0 0 0 0 rgba(255,226,122,0),inset 0 3px 0 #ffffff33}50%{box-shadow:0 0 16px 7px rgba(255,226,122,.85),inset 0 3px 0 #ffffff55}}.pad .a.supglow{animation:supglow 1.1s ease-in-out infinite}';document.head.appendChild(st)}catch(e){}})();
+
+/* ===== fim v111 ===== */
 resizeView();applyQ();showTitle();requestAnimationFrame(loop);
 /* botão para voltar ao menu com todas as eras */
 (function(){try{const tb=document.querySelector('.tools');if(!tb||document.getElementById('menuBtn'))return;const mb=document.createElement('button');mb.id='menuBtn';mb.className='fsb';mb.textContent='☰ Menu das fases';mb.title='Voltar ao menu com todas as eras';
